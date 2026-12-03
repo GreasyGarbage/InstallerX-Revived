@@ -88,7 +88,19 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -o pipefail
-          ./gradlew assembleUnstableRelease -PAPP_ID="${FORK_APP_ID}" --no-configuration-cache 2>&1 | tee build.log
+          build() {
+            ./gradlew assembleUnstableRelease -PAPP_ID="${FORK_APP_ID}" --no-configuration-cache 2>&1 | tee build.log
+          }
+          # Retry once when a dependency download fails transiently; compile errors fail both times.
+          if ! build; then
+            if grep -q "Could not resolve\|Could not GET\|Read timed out\|Connection reset" build.log; then
+              echo "::warning::Dependency download failed, retrying once."
+              sleep 30
+              build
+            else
+              exit 1
+            fi
+          fi
 
       # Surface Kotlin compiler errors as annotations so they are readable without the full log.
       - name: Report compiler errors
