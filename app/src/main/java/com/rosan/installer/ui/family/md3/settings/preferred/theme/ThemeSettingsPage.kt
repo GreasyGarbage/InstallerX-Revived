@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rosan.installer.R
+import com.rosan.installer.domain.settings.model.preferences.InstallerDialogStyle
 import com.rosan.installer.domain.settings.model.preferences.PredictiveBackAnimation
 import com.rosan.installer.domain.settings.model.preferences.PredictiveBackExitDirection
 import com.rosan.installer.domain.settings.model.preferences.theme.PaletteStyle
@@ -205,6 +206,22 @@ fun ThemeSettingsPage(viewModel: ThemeSettingsViewModel = koinViewModel()) {
                             checked = uiState.useAppleFloatingBar,
                             onCheckedChange = {
                                 viewModel.dispatch(ThemeSettingsAction.SetUseAppleFloatingBar(it))
+                            },
+                        )
+                    }
+                    // Option 4: One UI install dialog
+                    item {
+                        SwitchWidget(
+                            iconPlaceholder = false,
+                            title = stringResource(R.string.theme_settings_oneui_install_dialog),
+                            description = stringResource(R.string.theme_settings_oneui_install_dialog_desc),
+                            checked = uiState.installerDialogStyle == InstallerDialogStyle.OneUi,
+                            onCheckedChange = {
+                                viewModel.dispatch(
+                                    ThemeSettingsAction.SetInstallerDialogStyle(
+                                        if (it) InstallerDialogStyle.OneUi else InstallerDialogStyle.FollowTheme,
+                                    ),
+                                )
                             },
                         )
                     }

@@ -86,6 +86,7 @@ class ThemeSettingsViewModel(
             showLiveActivity = prefs.showLiveActivity,
             predictiveBackAnimation = prefs.predictiveBackAnimation,
             predictiveBackExitDirection = prefs.predictiveBackExitDirection,
+            installerDialogStyle = prefs.installerDialogStyle,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -179,6 +180,13 @@ class ThemeSettingsViewModel(
                 updateSetting(
                     StringSetting.PredictiveBackExitDirection,
                     action.direction.value,
+                )
+            }
+
+            is ThemeSettingsAction.SetInstallerDialogStyle -> viewModelScope.launch {
+                updateSetting(
+                    StringSetting.InstallerDialogStyle,
+                    action.style.value,
                 )
             }
         }

@@ -24,4 +24,5 @@ data class ThemeState(
     val useBlur: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU,
     val predictiveBackAnimation: PredictiveBackAnimation = PredictiveBackAnimation.MIUIX,
     val predictiveBackExitDirection: PredictiveBackExitDirection = PredictiveBackExitDirection.ALWAYS_RIGHT,
+    val installerDialogStyle: InstallerDialogStyle = InstallerDialogStyle.FollowTheme,
 )

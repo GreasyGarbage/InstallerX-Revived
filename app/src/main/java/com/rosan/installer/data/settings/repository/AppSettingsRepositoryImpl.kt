@@ -17,6 +17,7 @@ import com.rosan.installer.domain.settings.model.config.NetworkSourceMode
 import com.rosan.installer.domain.settings.model.preferences.AppPreferences
 import com.rosan.installer.domain.settings.model.preferences.GithubUpdateChannel
 import com.rosan.installer.domain.settings.model.preferences.HttpProfile
+import com.rosan.installer.domain.settings.model.preferences.InstallerDialogStyle
 import com.rosan.installer.domain.settings.model.preferences.NetworkAppNameSource
 import com.rosan.installer.domain.settings.model.preferences.PredictiveBackAnimation
 import com.rosan.installer.domain.settings.model.preferences.PredictiveBackExitDirection
@@ -184,6 +185,9 @@ class AppSettingsRepositoryImpl(
             predictiveBackExitDirection = PredictiveBackExitDirection.fromValueOrDefault(
                 prefs[AppDataStore.PREDICTIVE_BACK_EXIT_DIRECTION] ?: PredictiveBackExitDirection.ALWAYS_RIGHT.value,
             ),
+            installerDialogStyle = InstallerDialogStyle.fromValueOrDefault(
+                prefs[AppDataStore.INSTALLER_DIALOG_STYLE],
+            ),
         )
     }.shareIn(
         scope = appScope,
@@ -241,6 +245,7 @@ class AppSettingsRepositoryImpl(
         StringSetting.NetworkSourceMode -> AppDataStore.NETWORK_SOURCE_MODE
         StringSetting.PredictiveBackAnimation -> AppDataStore.PREDICTIVE_BACK_ANIMATION
         StringSetting.PredictiveBackExitDirection -> AppDataStore.PREDICTIVE_BACK_EXIT_DIRECTION
+        StringSetting.InstallerDialogStyle -> AppDataStore.INSTALLER_DIALOG_STYLE
         StringSetting.GithubUpdateChannel -> AppDataStore.GITHUB_UPDATE_CHANNEL
         StringSetting.CustomGithubProxyUrl -> AppDataStore.CUSTOM_GITHUB_PROXY_URL
         StringSetting.InstallerBiometricAuthMode -> AppDataStore.INSTALLER_REQUIRE_BIOMETRIC_AUTH

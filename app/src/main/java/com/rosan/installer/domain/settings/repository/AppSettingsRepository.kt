@@ -21,6 +21,7 @@ enum class StringSetting {
     NetworkAppNameSource,
     PredictiveBackAnimation,
     PredictiveBackExitDirection,
+    InstallerDialogStyle,
     GithubUpdateChannel,
     CustomGithubProxyUrl,
     InstallerBiometricAuthMode,

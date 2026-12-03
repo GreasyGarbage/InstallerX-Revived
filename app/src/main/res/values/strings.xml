@@ -125,6 +125,8 @@
     <string name="theme_settings_ui_engine">UI Engine</string>
     <string name="theme_settings_use_apple_floating_bar">Enable floating bottom bar</string>
     <string name="theme_settings_use_apple_floating_bar_desc">Display a floating style navigation bar at the bottom of the screen</string>
+    <string name="theme_settings_oneui_install_dialog">One UI install dialog</string>
+    <string name="theme_settings_oneui_install_dialog_desc">Show the installation dialog in a Samsung One UI style. The rest of the app keeps its current theme</string>
     <string name="theme_settings_use_blur">Enable Blur</string>
     <string name="theme_settings_use_blur_desc">Enable blur for the app</string>
     <string name="theme_settings_theme_mode">Theme Mode</string>

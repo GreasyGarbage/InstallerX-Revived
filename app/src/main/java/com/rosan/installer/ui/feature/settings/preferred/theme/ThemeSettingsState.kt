@@ -4,6 +4,7 @@ package com.rosan.installer.ui.feature.settings.preferred.theme
 
 import android.os.Build
 import androidx.compose.ui.graphics.Color
+import com.rosan.installer.domain.settings.model.preferences.InstallerDialogStyle
 import com.rosan.installer.domain.settings.model.preferences.PredictiveBackAnimation
 import com.rosan.installer.domain.settings.model.preferences.PredictiveBackExitDirection
 import com.rosan.installer.domain.settings.model.preferences.theme.MiuixOptions
@@ -32,4 +33,5 @@ data class ThemeSettingsState(
     val showLiveActivity: Boolean = false,
     val predictiveBackAnimation: PredictiveBackAnimation = PredictiveBackAnimation.None,
     val predictiveBackExitDirection: PredictiveBackExitDirection = PredictiveBackExitDirection.FOLLOW_GESTURE,
+    val installerDialogStyle: InstallerDialogStyle = InstallerDialogStyle.FollowTheme,
 )

@@ -62,6 +62,7 @@ class ThemeStateProviderImpl(appSettingsRepo: AppSettingsRepository, appScope: C
             useBlur = prefs.useBlur,
             predictiveBackAnimation = prefs.predictiveBackAnimation,
             predictiveBackExitDirection = prefs.predictiveBackExitDirection,
+            installerDialogStyle = prefs.installerDialogStyle,
         )
     }.stateIn(
         scope = appScope,

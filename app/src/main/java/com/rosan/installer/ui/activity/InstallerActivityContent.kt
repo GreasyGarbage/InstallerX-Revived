@@ -12,9 +12,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.rosan.installer.domain.session.repository.InstallerSessionRepository
+import com.rosan.installer.domain.settings.model.preferences.InstallerDialogStyle
 import com.rosan.installer.domain.settings.model.preferences.ThemeState
+import com.rosan.installer.domain.settings.model.preferences.theme.UiFamily
 import com.rosan.installer.domain.settings.provider.ThemeStateProvider
 import com.rosan.installer.ui.family.host
+import com.rosan.installer.ui.family.oneui.installer.OneUiInstallerPage
 import com.rosan.installer.ui.theme.InstallerTheme
 import com.rosan.installer.ui.theme.isPhoneDevice
 import com.rosan.installer.ui.util.requestPortraitOrientationOnPhoneSafely
@@ -31,8 +34,11 @@ fun InstallerActivityContent(session: InstallerSessionRepository, themeStateProv
         (context as? Activity)?.requestPortraitOrientationOnPhoneSafely(isPhone)
     }
 
+    val useOneUiDialog = uiState.installerDialogStyle == InstallerDialogStyle.OneUi
+
     InstallerTheme(
-        uiFamily = uiState.uiFamily,
+        // The One UI dialog is built on the Material 3 theme infrastructure.
+        uiFamily = if (useOneUiDialog) UiFamily.MATERIAL3 else uiState.uiFamily,
         // Do not use OS4 style in installation
         miuixOptions = uiState.miuixOptions.copy(useOs4 = false),
         themeMode = uiState.themeMode,
@@ -42,7 +48,11 @@ fun InstallerActivityContent(session: InstallerSessionRepository, themeStateProv
         seedColor = androidx.compose.ui.graphics.Color(uiState.seedColor),
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
-            uiState.uiFamily.host().InstallerPage(session)
+            if (useOneUiDialog) {
+                OneUiInstallerPage(session)
+            } else {
+                uiState.uiFamily.host().InstallerPage(session)
+            }
         }
     }
 }

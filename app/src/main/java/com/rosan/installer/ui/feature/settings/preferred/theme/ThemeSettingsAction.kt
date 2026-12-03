@@ -3,6 +3,7 @@
 package com.rosan.installer.ui.feature.settings.preferred.theme
 
 import androidx.compose.ui.graphics.Color
+import com.rosan.installer.domain.settings.model.preferences.InstallerDialogStyle
 import com.rosan.installer.domain.settings.model.preferences.PredictiveBackAnimation
 import com.rosan.installer.domain.settings.model.preferences.PredictiveBackExitDirection
 import com.rosan.installer.domain.settings.model.preferences.theme.PaletteStyle
@@ -27,4 +28,5 @@ sealed interface ThemeSettingsAction {
     data class ChangePreferSystemIcon(val preferSystemIcon: Boolean) : ThemeSettingsAction
     data class SetPredictiveBackAnimation(val animation: PredictiveBackAnimation) : ThemeSettingsAction
     data class SetPredictiveBackExitDirection(val direction: PredictiveBackExitDirection) : ThemeSettingsAction
+    data class SetInstallerDialogStyle(val style: InstallerDialogStyle) : ThemeSettingsAction
 }
