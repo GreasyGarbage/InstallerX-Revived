@@ -58,7 +58,7 @@ fun OneUiDialog(
     title: @Composable (() -> Unit)? = null,
     subtitle: @Composable (() -> Unit)? = null,
     text: @Composable (() -> Unit)? = null,
-    content: @Composable (() -> Unit)? = null,
+    contentSlot: @Composable (() -> Unit)? = null,
     buttons: @Composable (() -> Unit)? = null,
 ) {
     Dialog(
@@ -129,14 +129,14 @@ fun OneUiDialog(
             ) {
                 OneUiDialogHeader(colors = colors, icon = icon, title = title, subtitle = subtitle)
 
-                val body = content ?: text
+                val body = contentSlot ?: text
                 if (body != null) {
                     Box(
                         modifier = Modifier
                             .weight(1f, fill = false)
                             .padding(
-                                start = if (content != null) OneUiDialogTokens.ContentExtraPadding else OneUiDialogTokens.ContentPadding,
-                                end = if (content != null) OneUiDialogTokens.ContentExtraPadding else OneUiDialogTokens.ContentPadding,
+                                start = if (contentSlot != null) OneUiDialogTokens.ContentExtraPadding else OneUiDialogTokens.ContentPadding,
+                                end = if (contentSlot != null) OneUiDialogTokens.ContentExtraPadding else OneUiDialogTokens.ContentPadding,
                                 top = OneUiDialogTokens.SectionSpacing,
                             ),
                     ) {

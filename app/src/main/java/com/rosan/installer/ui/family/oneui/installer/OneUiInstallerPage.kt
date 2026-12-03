@@ -117,7 +117,7 @@ fun OneUiInstallerPage(session: InstallerSessionRepository, viewModel: Installer
                     title = dialogInnerWidget(params.title),
                     subtitle = dialogInnerWidget(params.subtitle),
                     text = dialogInnerWidget(params.text),
-                    content = dialogInnerWidget(params.content),
+                    contentSlot = dialogInnerWidget(params.content),
                     buttons = dialogInnerWidget(params.buttons),
                 )
             }
