@@ -64,7 +64,12 @@ fun CapsuleTag(
 }
 
 @Composable
-fun InstallInfoChipGroup(modifier: Modifier = Modifier, notices: List<NoticeModel>, confirmLabel: String) {
+fun InstallInfoChipGroup(
+    modifier: Modifier = Modifier,
+    notices: List<NoticeModel>,
+    confirmLabel: String,
+    horizontalAlignment: Alignment.Horizontal = Alignment.CenterHorizontally,
+) {
     // State to track which notice is currently being viewed
     var selectedNotice by remember { mutableStateOf<NoticeModel?>(null) }
 
@@ -72,7 +77,7 @@ fun InstallInfoChipGroup(modifier: Modifier = Modifier, notices: List<NoticeMode
 
     FlowRow(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+        horizontalArrangement = Arrangement.spacedBy(8.dp, horizontalAlignment),
         verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
     ) {
         notices.forEach { item ->

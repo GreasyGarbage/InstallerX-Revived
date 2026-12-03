@@ -2,25 +2,40 @@
 // Copyright (C) 2026 InstallerX Revived contributors
 package com.rosan.installer.ui.family.oneui.installer
 
+import android.content.res.Configuration
+import android.view.ContextThemeWrapper
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.rosan.installer.ui.theme.InstallerTheme
+import kotlin.math.max
+import kotlin.math.min
 
 /**
- * One UI list row with a label and a trailing switch; the whole row toggles.
+ * One UI list row with a label and a trailing SESL switch; the whole row toggles.
  */
 @Composable
 fun OneUiSwitchRow(
@@ -30,11 +45,10 @@ fun OneUiSwitchRow(
     modifier: Modifier = Modifier,
 ) {
     val colors = oneUiDialogColors(InstallerTheme.isDark)
-    val isDark = InstallerTheme.isDark
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 48.dp)
+            .heightIn(min = 52.dp)
             .toggleable(
                 value = checked,
                 role = Role.Switch,
@@ -47,21 +61,79 @@ fun OneUiSwitchRow(
         Text(
             text = label,
             color = colors.title,
-            fontSize = OneUiDialogTokens.BodyTextSize,
+            fontSize = OneUiDialogTokens.SwitchLabelTextSize,
             modifier = Modifier.weight(1f),
         )
-        Switch(
-            checked = checked,
-            // The row handles the toggle so the whole line is one touch target.
-            onCheckedChange = null,
-            colors = SwitchDefaults.colors(
-                checkedThumbColor = Color.White,
-                checkedTrackColor = Color(0xFF387AFF),
-                checkedBorderColor = Color.Transparent,
-                uncheckedThumbColor = Color.White,
-                uncheckedTrackColor = if (isDark) Color(0xFF636368) else Color(0xFFD7D7DB),
-                uncheckedBorderColor = Color.Transparent,
-            ),
+        OneUiSwitch(checked = checked)
+    }
+}
+
+/**
+ * Visual-only SESL switch: 32×20 dp track, 20 dp thumb with a 2 dp ring in the track colour.
+ * The track uses the device's accent (the One UI colour palette when one is set).
+ */
+@Composable
+private fun OneUiSwitch(checked: Boolean) {
+    val isDark = InstallerTheme.isDark
+    val accent = rememberOneUiAccent(isDark)
+    val offColor = if (isDark) Color(0xFF636368) else Color(0xFFA3A3A7)
+    val offRing = if (isDark) Color(0xFF8F8F8F) else Color(0xFF8C8C8C)
+    val thumbFill = Color(0xFFFCFCFF)
+
+    val trackColor by animateColorAsState(if (checked) accent else offColor, label = "oneUiSwitchTrack")
+    val ringColor by animateColorAsState(if (checked) accent else offRing, label = "oneUiSwitchRing")
+    val thumbOffset by animateDpAsState(
+        if (checked) OneUiDialogTokens.SwitchWidth - OneUiDialogTokens.SwitchHeight else 0.dp,
+        label = "oneUiSwitchThumb",
+    )
+
+    Box(
+        modifier = Modifier
+            .size(OneUiDialogTokens.SwitchWidth, OneUiDialogTokens.SwitchHeight)
+            .background(trackColor, RoundedCornerShape(OneUiDialogTokens.SwitchHeight / 2)),
+    ) {
+        Box(
+            modifier = Modifier
+                .offset(x = thumbOffset)
+                .size(OneUiDialogTokens.SwitchHeight)
+                .background(thumbFill, CircleShape)
+                .border(2.dp, ringColor, CircleShape),
         )
     }
+}
+
+/**
+ * The device accent used by system settings: the One UI colour palette on Galaxy devices, the
+ * Material You accent elsewhere. Falls back to SESL's default blue when no usable accent exists.
+ */
+@Composable
+internal fun rememberOneUiAccent(isDark: Boolean): Color {
+    val context = LocalContext.current
+    return remember(context, isDark) {
+        val fallback = Color(0xFF387AFF)
+        runCatching {
+            val config = Configuration(context.resources.configuration).apply {
+                uiMode = (uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or
+                    if (isDark) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
+            }
+            val themed = ContextThemeWrapper(
+                context.createConfigurationContext(config),
+                android.R.style.Theme_DeviceDefault_DayNight,
+            )
+            val attrs = themed.obtainStyledAttributes(intArrayOf(android.R.attr.colorAccent))
+            val argb = try {
+                attrs.getColor(0, fallback.toArgb())
+            } finally {
+                attrs.recycle()
+            }
+            Color(argb).takeIf { it.isColorful() } ?: fallback
+        }.getOrDefault(fallback)
+    }
+}
+
+/** True when the colour has enough saturation to read as an accent rather than grey. */
+private fun Color.isColorful(): Boolean {
+    val maxChannel = max(red, max(green, blue))
+    val minChannel = min(red, min(green, blue))
+    return maxChannel - minChannel > 0.15f
 }

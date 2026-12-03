@@ -34,8 +34,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -73,6 +71,7 @@ import com.rosan.installer.ui.family.md3.installer.dialog.DialogInnerParams
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogParams
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogParamsType
 import com.rosan.installer.ui.family.oneui.installer.LocalUseOneUiDialog
+import com.rosan.installer.ui.family.oneui.installer.OneUiIcons
 import com.rosan.installer.ui.family.oneui.installer.oneUiAwareArrangement
 import com.rosan.installer.ui.family.oneui.installer.oneUiAwareHorizontalAlignment
 import com.rosan.installer.ui.family.oneui.installer.oneUiAwareSubtitleGap
@@ -219,8 +218,9 @@ fun installInfoDialog(viewModel: InstallerViewModel, onTitleExtraClick: () -> Un
                         ) {
                             if (useOneUi) {
                                 Icon(
-                                    imageVector = Icons.Outlined.Info,
+                                    imageVector = OneUiIcons.Info,
                                     contentDescription = stringResource(R.string.installer_settings),
+                                    modifier = Modifier.size(22.dp),
                                 )
                             } else if (isModule) {
                                 Icon(

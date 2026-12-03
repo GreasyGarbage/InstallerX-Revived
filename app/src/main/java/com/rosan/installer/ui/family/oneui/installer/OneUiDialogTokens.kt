@@ -2,7 +2,6 @@
 // Copyright (C) 2026 InstallerX Revived contributors
 package com.rosan.installer.ui.family.oneui.installer
 
-import android.graphics.Typeface
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.material3.ColorScheme
@@ -60,6 +59,11 @@ internal object OneUiDialogTokens {
     val SubtitleTextSize = 13.sp
     val BodyTextSize = 14.sp
     val BodyLineHeight = 20.sp
+    val SwitchLabelTextSize = 16.sp
+
+    // sesl_switch_track_* / sesl_switch_thumb_*
+    val SwitchWidth = 32.dp
+    val SwitchHeight = 20.dp
 
     const val DimAmountLight = 0.18f
     const val DimAmountDark = 0.65f
@@ -181,15 +185,6 @@ fun oneUiAwareTextAlign(): TextAlign = if (LocalUseOneUiDialog.current) TextAlig
 @Composable
 @ReadOnlyComposable
 fun oneUiAwareArrangement(): Arrangement.Horizontal = if (LocalUseOneUiDialog.current) Arrangement.Start else Arrangement.Center
-
-/**
- * Samsung's system UI font.
- *
- * On One UI, apps that use the platform default get Roboto; Samsung's own apps (and SESL) ask for
- * the "sec" family, which follows the font chosen in Settings > Display > Font size and style.
- * On other devices "sec" doesn't exist and [Typeface.create] falls back to the default font.
- */
-internal fun oneUiFontFamily(): FontFamily = FontFamily(Typeface.create("sec", Typeface.NORMAL))
 
 internal fun Typography.withFontFamily(fontFamily: FontFamily): Typography = copy(
     displayLarge = displayLarge.copy(fontFamily = fontFamily),

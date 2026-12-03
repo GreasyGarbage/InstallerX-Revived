@@ -382,8 +382,12 @@ fun installPrepareDialog(viewModel: InstallerViewModel): DialogParams {
                 item {
                     InstallInfoChipGroup(
                         confirmLabel = stringResource(R.string.confirm),
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        modifier = Modifier.padding(
+                            horizontal = if (LocalUseOneUiDialog.current) 0.dp else 8.dp,
+                            vertical = 4.dp,
+                        ),
                         notices = notices,
+                        horizontalAlignment = oneUiAwareHorizontalAlignment(),
                     )
                 }
                 item {
