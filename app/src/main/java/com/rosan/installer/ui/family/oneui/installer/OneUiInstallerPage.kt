@@ -13,7 +13,10 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.rosan.installer.R
 import com.rosan.installer.domain.session.repository.InstallerSessionRepository
 import com.rosan.installer.ui.family.md3.installer.dialog.dialogGenerateParams
 import com.rosan.installer.ui.family.md3.installer.dialog.dialogInnerWidget
@@ -23,6 +26,7 @@ import com.rosan.installer.ui.feature.installer.InstallerStage
 import com.rosan.installer.ui.feature.installer.InstallerViewAction
 import com.rosan.installer.ui.feature.installer.InstallerViewModel
 import com.rosan.installer.ui.md3.theme.Material3InstallerTheme
+import com.rosan.installer.ui.md3.widgets.chip.InstallInfoChipGroup
 import com.rosan.installer.ui.theme.InstallerTheme
 import com.rosan.installer.ui.theme.LocalInstallerColorScheme
 import org.koin.compose.viewmodel.koinViewModel
@@ -43,6 +47,7 @@ fun OneUiInstallerPage(session: InstallerSessionRepository, viewModel: Installer
     val stage = uiState.stage
     val isDark = InstallerTheme.isDark
     val colorScheme = remember(isDark) { oneUiMaterialColorScheme(isDark) }
+    val header = remember { OneUiHeaderState() }
 
     LaunchedEffect(session.id) {
         viewModel.dispatch(InstallerViewAction.CollectSession(session))
@@ -53,6 +58,7 @@ fun OneUiInstallerPage(session: InstallerSessionRepository, viewModel: Installer
     CompositionLocalProvider(
         LocalInstallerColorScheme provides colorScheme,
         LocalUseOneUiDialog provides true,
+        LocalOneUiHeader provides header,
     ) {
         OneUiMaterialTheme(colorScheme = colorScheme) {
             if (stage is InstallerStage.InstallingModule) {
@@ -95,6 +101,27 @@ fun OneUiInstallerPage(session: InstallerSessionRepository, viewModel: Installer
                 }
             } else if (stage !is InstallerStage.Ready) {
                 val params = dialogGenerateParams(viewModel)
+                val isPrepare = stage is InstallerStage.InstallPrepare
+                val headerTitle = when (stage) {
+                    is InstallerStage.InstallPrepare -> header.prepareTitle
+                    is InstallerStage.Installing -> stringResource(R.string.installer_installing)
+                    is InstallerStage.InstallSuccess -> stringResource(R.string.installer_install_success)
+                    is InstallerStage.InstallFailed -> stringResource(R.string.installer_install_failed)
+                    else -> null
+                }
+                val notices = header.notices
+                val confirmLabel = stringResource(R.string.confirm)
+                val badges: (@Composable () -> Unit)? = if (isPrepare && notices.isNotEmpty()) {
+                    {
+                        InstallInfoChipGroup(
+                            notices = notices,
+                            confirmLabel = confirmLabel,
+                            horizontalAlignment = Alignment.Start,
+                        )
+                    }
+                } else {
+                    null
+                }
 
                 OneUiDialog(
                     isDark = isDark,
@@ -115,6 +142,9 @@ fun OneUiInstallerPage(session: InstallerSessionRepository, viewModel: Installer
                             }
                         }
                     },
+                    headerTitle = headerTitle,
+                    onInfoClick = if (isPrepare) header.infoAction else null,
+                    badges = badges,
                     icon = dialogInnerWidget(params.icon),
                     title = dialogInnerWidget(params.title),
                     subtitle = dialogInnerWidget(params.subtitle),

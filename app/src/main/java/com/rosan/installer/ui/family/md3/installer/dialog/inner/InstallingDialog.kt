@@ -26,6 +26,8 @@ import com.rosan.installer.ui.family.md3.installer.dialog.DialogInnerParams
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogParams
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogParamsType
 import com.rosan.installer.ui.family.md3.installer.dialog.dialogButtons
+import com.rosan.installer.ui.family.oneui.installer.LocalUseOneUiDialog
+import com.rosan.installer.ui.family.oneui.installer.OneUiProgressBar
 import com.rosan.installer.ui.feature.installer.InstallerStage
 import com.rosan.installer.ui.feature.installer.InstallerViewAction
 import com.rosan.installer.ui.feature.installer.InstallerViewModel
@@ -50,7 +52,7 @@ fun installingDialog(viewModel: InstallerViewModel): DialogParams {
             DialogParamsType.InstallerInstalling.id,
         ) {
             Column {
-                if (installingStage != null) {
+                if (installingStage != null && (!LocalUseOneUiDialog.current || installingStage.total > 1)) {
                     val statusText = if (installingStage.total > 1) {
                         stringResource(
                             R.string.installing_progress_text,
@@ -83,7 +85,18 @@ fun installingDialog(viewModel: InstallerViewModel): DialogParams {
                             (installing.total > 1 || installing.phase == InstallPhase.WRITING)
                     }
                 }
-                if (determinateProgress != null) {
+                if (LocalUseOneUiDialog.current) {
+                    // One UI: thin bar, no status line for a single install (the title says it).
+                    val animatedProgress by animateFloatAsState(
+                        targetValue = determinateProgress ?: 0f,
+                        animationSpec = ProgressIndicatorDefaults.ProgressAnimationSpec,
+                        label = "OneUiProgressBarAnimation",
+                    )
+                    OneUiProgressBar(
+                        progress = if (determinateProgress != null) ({ animatedProgress }) else null,
+                        modifier = Modifier.padding(top = 20.dp, bottom = 8.dp),
+                    )
+                } else if (determinateProgress != null) {
                     val animatedProgress by animateFloatAsState(
                         targetValue = determinateProgress,
                         animationSpec = ProgressIndicatorDefaults.ProgressAnimationSpec,

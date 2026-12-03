@@ -19,6 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,10 +45,13 @@ import com.rosan.installer.ui.family.md3.installer.dialog.DialogInnerParams
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogParams
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogParamsType
 import com.rosan.installer.ui.family.md3.installer.dialog.dialogButtons
+import com.rosan.installer.ui.family.oneui.installer.LocalOneUiHeader
 import com.rosan.installer.ui.family.oneui.installer.LocalUseOneUiDialog
+import com.rosan.installer.ui.family.oneui.installer.OneUiSettingsList
 import com.rosan.installer.ui.family.oneui.installer.OneUiSwitchRow
 import com.rosan.installer.ui.family.oneui.installer.oneUiAwareHorizontalAlignment
 import com.rosan.installer.ui.family.oneui.installer.oneUiAwareTextAlign
+import com.rosan.installer.ui.family.oneui.installer.oneUiPrepareTitleRes
 import com.rosan.installer.ui.feature.installer.InstallerViewAction
 import com.rosan.installer.ui.feature.installer.InstallerViewModel
 import com.rosan.installer.ui.feature.installer.InstallerViewSettings
@@ -373,22 +377,32 @@ fun installPrepareDialog(viewModel: InstallerViewModel): DialogParams {
     val notices = installStateResult.notices
     val buttonTextId = installStateResult.buttonTextId
 
+    // The One UI dialog shows the title, the temporary-settings action and the notices in its header.
+    val oneUiHeader = LocalOneUiHeader.current
+    val oneUiTitle = stringResource(oneUiPrepareTitleRes(buttonTextId))
+    val toggleTemporarySettings = remember(settings.expandTemporarySettingsByDefault) { { showChips = !showChips } }
+    SideEffect {
+        oneUiHeader?.let { header ->
+            header.prepareTitle = oneUiTitle
+            header.infoAction = toggleTemporarySettings
+            header.notices = notices
+        }
+    }
+
     return baseParams.copy(
         // Subtitle is inherited from InstallInfoDialog (shows new version + package name)
         text = DialogInnerParams(
             DialogParamsType.InstallerPrepareInstall.id,
         ) {
             LazyColumn(horizontalAlignment = oneUiAwareHorizontalAlignment()) {
-                item {
-                    InstallInfoChipGroup(
-                        confirmLabel = stringResource(R.string.confirm),
-                        modifier = Modifier.padding(
-                            horizontal = if (LocalUseOneUiDialog.current) 0.dp else 8.dp,
-                            vertical = 4.dp,
-                        ),
-                        notices = notices,
-                        horizontalAlignment = oneUiAwareHorizontalAlignment(),
-                    )
+                if (oneUiHeader == null) {
+                    item {
+                        InstallInfoChipGroup(
+                            confirmLabel = stringResource(R.string.confirm),
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            notices = notices,
+                        )
+                    }
                 }
                 item {
                     AnimatedVisibility(
@@ -582,7 +596,7 @@ fun installPrepareDialog(viewModel: InstallerViewModel): DialogParams {
  */
 @Composable
 private fun OneUiTemporarySettings(viewModel: InstallerViewModel, config: ConfigModel, settings: InstallerViewSettings) {
-    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+    OneUiSettingsList(modifier = Modifier.padding(horizontal = 16.dp)) {
         OneUiSwitchRow(
             label = stringResource(id = R.string.config_auto_delete),
             checked = config.autoDelete,

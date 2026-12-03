@@ -6,6 +6,7 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,9 +20,12 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -33,11 +37,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
+import com.rosan.installer.R
 import kotlinx.coroutines.launch
 
 /**
@@ -54,6 +62,9 @@ import kotlinx.coroutines.launch
 fun OneUiDialog(
     isDark: Boolean,
     onDismissRequest: () -> Unit,
+    headerTitle: String? = null,
+    onInfoClick: (() -> Unit)? = null,
+    badges: @Composable (() -> Unit)? = null,
     icon: @Composable (() -> Unit)? = null,
     title: @Composable (() -> Unit)? = null,
     subtitle: @Composable (() -> Unit)? = null,
@@ -127,7 +138,17 @@ fun OneUiDialog(
                     .pointerInput(Unit) { detectTapGestures(onTap = {}) }
                     .animateContentSize(),
             ) {
-                OneUiDialogHeader(colors = colors, icon = icon, title = title, subtitle = subtitle)
+                if (headerTitle != null) {
+                    OneUiTitleRow(colors = colors, title = headerTitle, onInfoClick = onInfoClick)
+                }
+                OneUiDialogHeader(
+                    colors = colors,
+                    icon = icon,
+                    title = title,
+                    subtitle = subtitle,
+                    badges = badges,
+                    isAppRow = headerTitle != null,
+                )
 
                 val body = contentSlot ?: text
                 if (body != null) {
@@ -174,12 +195,60 @@ fun OneUiDialog(
     }
 }
 
+/** Question title on the start, ⓘ (temporary settings) on the end, like One UI's "Open with" sheet. */
+@Composable
+private fun OneUiTitleRow(colors: OneUiDialogColors, title: String, onInfoClick: (() -> Unit)?) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = OneUiDialogTokens.TitleRowMinHeight)
+            .padding(
+                start = OneUiDialogTokens.ContentPadding,
+                end = OneUiDialogTokens.ContentPadding - OneUiDialogTokens.InfoTouchInset,
+                top = OneUiDialogTokens.TitlePaddingTop - OneUiDialogTokens.InfoTouchInset,
+            ),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = title,
+            color = colors.title,
+            fontSize = OneUiDialogTokens.TitleTextSize,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        if (onInfoClick != null) {
+            Box(
+                modifier = Modifier
+                    .size(OneUiDialogTokens.InfoTouchSize)
+                    .clip(CircleShape)
+                    .clickable(onClickLabel = stringResource(R.string.installer_settings), onClick = onInfoClick),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = OneUiIcons.Info,
+                    contentDescription = stringResource(R.string.installer_settings),
+                    tint = colors.title,
+                    modifier = Modifier.size(OneUiDialogTokens.InfoIconSize),
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Icon beside the title and subtitle. As the app row under a question title, the icon is 40 dp,
+ * the name 16 sp semi-bold, and notice badges sit at the end of the last subtitle line.
+ */
 @Composable
 private fun OneUiDialogHeader(
     colors: OneUiDialogColors,
     icon: @Composable (() -> Unit)?,
     title: @Composable (() -> Unit)?,
     subtitle: @Composable (() -> Unit)?,
+    badges: @Composable (() -> Unit)?,
+    isAppRow: Boolean,
 ) {
     if (icon == null && title == null && subtitle == null) return
     Row(
@@ -188,14 +257,14 @@ private fun OneUiDialogHeader(
             .padding(
                 start = OneUiDialogTokens.ContentPadding,
                 end = OneUiDialogTokens.ContentPadding,
-                top = OneUiDialogTokens.TitlePaddingTop,
+                top = if (isAppRow) OneUiDialogTokens.AppRowPaddingTop else OneUiDialogTokens.TitlePaddingTop,
             ),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(OneUiDialogTokens.IconSpacing),
     ) {
         if (icon != null) {
             Box(
-                modifier = Modifier.size(OneUiDialogTokens.IconSize),
+                modifier = Modifier.size(if (isAppRow) OneUiDialogTokens.AppIconSize else OneUiDialogTokens.IconSize),
                 contentAlignment = Alignment.Center,
             ) {
                 CompositionLocalProvider(LocalContentColor provides colors.title) {
@@ -210,26 +279,33 @@ private fun OneUiDialogHeader(
                     LocalTextStyle provides LocalTextStyle.current.merge(
                         TextStyle(
                             color = colors.title,
-                            fontSize = OneUiDialogTokens.TitleTextSize,
-                            fontWeight = FontWeight.Bold,
+                            fontSize = if (isAppRow) OneUiDialogTokens.AppNameTextSize else OneUiDialogTokens.TitleTextSize,
+                            fontWeight = FontWeight.SemiBold,
                         ),
                     ),
                 ) {
                     title()
                 }
             }
-            if (subtitle != null) {
-                CompositionLocalProvider(
-                    LocalContentColor provides colors.subtitle,
-                    LocalTextStyle provides LocalTextStyle.current.merge(
-                        TextStyle(
-                            color = colors.subtitle,
-                            fontSize = OneUiDialogTokens.SubtitleTextSize,
-                            fontWeight = FontWeight.Normal,
-                        ),
-                    ),
-                ) {
-                    subtitle()
+            if (subtitle != null || badges != null) {
+                Row(verticalAlignment = Alignment.Bottom) {
+                    if (subtitle != null) {
+                        CompositionLocalProvider(
+                            LocalContentColor provides colors.subtitle,
+                            LocalTextStyle provides LocalTextStyle.current.merge(
+                                TextStyle(
+                                    color = colors.subtitle,
+                                    fontSize = OneUiDialogTokens.SubtitleTextSize,
+                                    fontWeight = FontWeight.Normal,
+                                ),
+                            ),
+                        ) {
+                            Box(modifier = Modifier.weight(1f, fill = false)) { subtitle() }
+                        }
+                    }
+                    if (badges != null) {
+                        Box(modifier = Modifier.padding(start = 8.dp)) { badges() }
+                    }
                 }
             }
         }

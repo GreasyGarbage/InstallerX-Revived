@@ -37,7 +37,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -71,7 +70,6 @@ import com.rosan.installer.ui.family.md3.installer.dialog.DialogInnerParams
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogParams
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogParamsType
 import com.rosan.installer.ui.family.oneui.installer.LocalUseOneUiDialog
-import com.rosan.installer.ui.family.oneui.installer.OneUiIcons
 import com.rosan.installer.ui.family.oneui.installer.oneUiAwareArrangement
 import com.rosan.installer.ui.family.oneui.installer.oneUiAwareHorizontalAlignment
 import com.rosan.installer.ui.family.oneui.installer.oneUiAwareSubtitleGap
@@ -197,7 +195,9 @@ fun installInfoDialog(viewModel: InstallerViewModel, onTitleExtraClick: () -> Un
                 // When it becomes invisible, it will not take up any space,
                 // and the Row will re-center the Text automatically.
                 AnimatedVisibility(
-                    visible = stage == InstallerStage.InstallPrepare || stage == InstallerStage.InstallSuccess,
+                    // The One UI dialog puts its info action in the header instead.
+                    visible = !LocalUseOneUiDialog.current &&
+                        (stage == InstallerStage.InstallPrepare || stage == InstallerStage.InstallSuccess),
                     enter = fadeIn() + slideInHorizontally { it }, // Slide in from the right
                     exit = fadeOut() + slideOutHorizontally { it }, // Slide out to the right
                 ) {
@@ -205,24 +205,17 @@ fun installInfoDialog(viewModel: InstallerViewModel, onTitleExtraClick: () -> Un
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Spacer(modifier = Modifier.width(8.dp))
 
-                        val useOneUi = LocalUseOneUiDialog.current
                         IconButton(
                             modifier = Modifier
                                 .clip(CircleShape)
-                                .background(if (useOneUi) Color.Transparent else MaterialTheme.colorScheme.primaryContainer)
+                                .background(MaterialTheme.colorScheme.primaryContainer)
                                 .size(24.dp),
                             colors = IconButtonDefaults.iconButtonColors(
-                                contentColor = if (useOneUi) LocalContentColor.current else MaterialTheme.colorScheme.onPrimaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                             ),
                             onClick = onTitleExtraClick,
                         ) {
-                            if (useOneUi) {
-                                Icon(
-                                    imageVector = OneUiIcons.Info,
-                                    contentDescription = stringResource(R.string.installer_settings),
-                                    modifier = Modifier.size(22.dp),
-                                )
-                            } else if (isModule) {
+                            if (isModule) {
                                 Icon(
                                     imageVector = AppIcons.Xposed,
                                     contentDescription = null,
@@ -252,7 +245,7 @@ fun installInfoDialog(viewModel: InstallerViewModel, onTitleExtraClick: () -> Un
                 // --- PackageName Display  ---
                 val rawPackageName = entityToInstall.packageName
                 Text(
-                    stringResource(R.string.installer_package_name, rawPackageName),
+                    if (LocalUseOneUiDialog.current) rawPackageName else stringResource(R.string.installer_package_name, rawPackageName),
                     textAlign = oneUiAwareTextAlign(),
                     modifier = Modifier
                         .basicMarquee()

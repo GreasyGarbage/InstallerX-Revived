@@ -122,6 +122,11 @@
     <string name="theme_settings_use_apple_floating_bar_desc">在屏幕底部使用悬浮样式的导航栏</string>
     <string name="theme_settings_oneui_install_dialog">One UI 安装对话框</string>
     <string name="theme_settings_oneui_install_dialog_desc">以三星 One UI 风格显示安装对话框，应用其余部分保持当前主题</string>
+    <string name="oneui_title_install">要安装此应用吗？</string>
+    <string name="oneui_title_update">要更新此应用吗？</string>
+    <string name="oneui_title_reinstall">要重新安装此应用吗？</string>
+    <string name="oneui_title_install_anyway">仍要安装此应用吗？</string>
+    <string name="oneui_title_unarchive">要恢复此应用吗？</string>
     <string name="theme_settings_use_blur">启用模糊</string>
     <string name="theme_settings_use_blur_desc">为应用启用模糊效果</string>
     <string name="theme_settings_theme_mode">主题模式</string>

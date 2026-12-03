@@ -127,6 +127,11 @@
     <string name="theme_settings_use_apple_floating_bar_desc">Display a floating style navigation bar at the bottom of the screen</string>
     <string name="theme_settings_oneui_install_dialog">One UI install dialog</string>
     <string name="theme_settings_oneui_install_dialog_desc">Show the installation dialog in a Samsung One UI style. The rest of the app keeps its current theme</string>
+    <string name="oneui_title_install">Install this app?</string>
+    <string name="oneui_title_update">Update this app?</string>
+    <string name="oneui_title_reinstall">Reinstall this app?</string>
+    <string name="oneui_title_install_anyway">Install this app anyway?</string>
+    <string name="oneui_title_unarchive">Restore this app?</string>
     <string name="theme_settings_use_blur">Enable Blur</string>
     <string name="theme_settings_use_blur_desc">Enable blur for the app</string>
     <string name="theme_settings_theme_mode">Theme Mode</string>

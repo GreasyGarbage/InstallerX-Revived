@@ -10,8 +10,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -48,13 +52,16 @@ fun OneUiSwitchRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 52.dp)
+            .heightIn(min = 44.dp)
+            // One UI dialog rows don't flash a highlight; the switch animation is the feedback.
             .toggleable(
                 value = checked,
                 role = Role.Switch,
+                interactionSource = null,
+                indication = null,
                 onValueChange = onCheckedChange,
             )
-            .padding(vertical = 4.dp),
+            .padding(vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
@@ -65,6 +72,28 @@ fun OneUiSwitchRow(
             modifier = Modifier.weight(1f),
         )
         OneUiSwitch(checked = checked)
+    }
+}
+
+/**
+ * Plain list of One UI rows under a faint divider, used for the temporary session settings.
+ */
+@Composable
+fun OneUiSettingsList(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    val colors = oneUiDialogColors(InstallerTheme.isDark)
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(top = 2.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(1.dp)
+                .background(colors.divider.copy(alpha = 0.2f)),
+        )
+        Spacer(modifier = Modifier.height(6.dp))
+        content()
     }
 }
 

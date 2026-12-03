@@ -141,7 +141,7 @@ private fun OneUiDialogTextButton(
             text = button.text,
             color = textColor,
             fontSize = textSize,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.SemiBold,
             textAlign = TextAlign.Center,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

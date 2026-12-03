@@ -42,7 +42,18 @@ internal object OneUiDialogTokens {
     // sesl_dialog_fixed_height_major
     const val MaxHeightFraction = 0.8f
     val IconSize = 48.dp
-    val IconSpacing = 14.dp
+
+    // App row under a question title, measured from the One UI package installer.
+    val AppIconSize = 40.dp
+    val AppRowPaddingTop = 22.dp
+    val AppNameTextSize = 16.sp
+
+    // Title row ⓘ, copied from the One UI "Open with" sheet.
+    val InfoIconSize = 20.dp
+    val InfoTouchSize = 44.dp
+    val InfoTouchInset = 12.dp
+    val TitleRowMinHeight = 44.dp
+    val IconSpacing = 15.dp
     val SectionSpacing = 16.dp
 
     // Shared Material content already pads itself for a 16 dp dialog edge; this lines it up with 24 dp.
@@ -65,8 +76,10 @@ internal object OneUiDialogTokens {
     val BodyTextSize = 14.sp
     val BodyLineHeight = 20.sp
 
-    // sesl_list_primary_text_size
-    val SwitchLabelTextSize = 17.sp
+    val SwitchLabelTextSize = 15.sp
+
+    // Measured from the One UI package installer's progress bar.
+    val ProgressHeight = 2.dp
 
     // sesl_switch_track_* / sesl_switch_thumb_*
     val SwitchWidth = 32.dp
