@@ -13,7 +13,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rosan.installer.R
@@ -26,7 +25,6 @@ import com.rosan.installer.ui.feature.installer.InstallerStage
 import com.rosan.installer.ui.feature.installer.InstallerViewAction
 import com.rosan.installer.ui.feature.installer.InstallerViewModel
 import com.rosan.installer.ui.md3.theme.Material3InstallerTheme
-import com.rosan.installer.ui.md3.widgets.chip.InstallInfoChipGroup
 import com.rosan.installer.ui.theme.InstallerTheme
 import com.rosan.installer.ui.theme.LocalInstallerColorScheme
 import org.koin.compose.viewmodel.koinViewModel
@@ -110,18 +108,6 @@ fun OneUiInstallerPage(session: InstallerSessionRepository, viewModel: Installer
                     else -> null
                 }
                 val notices = header.notices
-                val confirmLabel = stringResource(R.string.confirm)
-                val badges: (@Composable () -> Unit)? = if (isPrepare && notices.isNotEmpty()) {
-                    {
-                        InstallInfoChipGroup(
-                            notices = notices,
-                            confirmLabel = confirmLabel,
-                            horizontalAlignment = Alignment.Start,
-                        )
-                    }
-                } else {
-                    null
-                }
 
                 OneUiDialog(
                     isDark = isDark,
@@ -144,7 +130,7 @@ fun OneUiInstallerPage(session: InstallerSessionRepository, viewModel: Installer
                     },
                     headerTitle = headerTitle,
                     onInfoClick = if (isPrepare) header.infoAction else null,
-                    badges = badges,
+                    notices = if (isPrepare) notices else emptyList(),
                     icon = dialogInnerWidget(params.icon),
                     title = dialogInnerWidget(params.title),
                     subtitle = dialogInnerWidget(params.subtitle),

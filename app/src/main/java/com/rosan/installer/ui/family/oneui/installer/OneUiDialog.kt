@@ -30,7 +30,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -46,6 +49,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import com.rosan.installer.R
+import com.rosan.installer.ui.core.widgets.chip.NoticeModel
 import kotlinx.coroutines.launch
 
 /**
@@ -64,7 +68,7 @@ fun OneUiDialog(
     onDismissRequest: () -> Unit,
     headerTitle: String? = null,
     onInfoClick: (() -> Unit)? = null,
-    badges: @Composable (() -> Unit)? = null,
+    notices: List<NoticeModel> = emptyList(),
     icon: @Composable (() -> Unit)? = null,
     title: @Composable (() -> Unit)? = null,
     subtitle: @Composable (() -> Unit)? = null,
@@ -146,7 +150,7 @@ fun OneUiDialog(
                     icon = icon,
                     title = title,
                     subtitle = subtitle,
-                    badges = badges,
+                    notices = notices,
                     isAppRow = headerTitle != null,
                 )
 
@@ -247,10 +251,11 @@ private fun OneUiDialogHeader(
     icon: @Composable (() -> Unit)?,
     title: @Composable (() -> Unit)?,
     subtitle: @Composable (() -> Unit)?,
-    badges: @Composable (() -> Unit)?,
+    notices: List<NoticeModel>,
     isAppRow: Boolean,
 ) {
     if (icon == null && title == null && subtitle == null) return
+    var openNotice by remember(notices) { mutableStateOf<NoticeModel?>(null) }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -287,7 +292,7 @@ private fun OneUiDialogHeader(
                     title()
                 }
             }
-            if (subtitle != null || badges != null) {
+            if (subtitle != null || notices.isNotEmpty()) {
                 Row(verticalAlignment = Alignment.Bottom) {
                     if (subtitle != null) {
                         CompositionLocalProvider(
@@ -300,14 +305,51 @@ private fun OneUiDialogHeader(
                                 ),
                             ),
                         ) {
+                            // Weighted so the badges (measured first) keep their size and long text truncates.
                             Box(modifier = Modifier.weight(1f, fill = false)) { subtitle() }
                         }
                     }
-                    if (badges != null) {
-                        Box(modifier = Modifier.padding(start = 8.dp)) { badges() }
+                    notices.forEach { notice ->
+                        OneUiNoticeBadge(
+                            notice = notice,
+                            selected = openNotice == notice,
+                            onClick = { openNotice = if (openNotice == notice) null else notice },
+                            modifier = Modifier.padding(start = 6.dp, bottom = 1.dp),
+                        )
                     }
                 }
             }
         }
     }
+    // Tapping a badge explains it in place, under the app row.
+    openNotice?.let { notice ->
+        Text(
+            text = notice.fullDescription,
+            color = colors.body,
+            fontSize = OneUiDialogTokens.SubtitleTextSize,
+            lineHeight = OneUiDialogTokens.BodyLineHeight,
+            modifier = Modifier.padding(
+                start = OneUiDialogTokens.ContentPadding + OneUiDialogTokens.AppIconSize + OneUiDialogTokens.IconSpacing,
+                end = OneUiDialogTokens.ContentPadding,
+                top = 8.dp,
+            ),
+        )
+    }
+}
+
+/** Small One UI status badge in the notice's colour. */
+@Composable
+private fun OneUiNoticeBadge(notice: NoticeModel, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Text(
+        text = notice.shortLabel,
+        color = notice.color,
+        fontSize = OneUiDialogTokens.BadgeTextSize,
+        fontWeight = FontWeight.SemiBold,
+        maxLines = 1,
+        modifier = modifier
+            .clip(RoundedCornerShape(OneUiDialogTokens.BadgeCorner))
+            .background(notice.color.copy(alpha = if (selected) 0.24f else 0.14f))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 1.dp),
+    )
 }

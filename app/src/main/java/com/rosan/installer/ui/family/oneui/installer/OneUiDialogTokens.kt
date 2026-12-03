@@ -47,6 +47,8 @@ internal object OneUiDialogTokens {
     val AppIconSize = 40.dp
     val AppRowPaddingTop = 22.dp
     val AppNameTextSize = 16.sp
+    val BadgeTextSize = 11.sp
+    val BadgeCorner = 10.dp
 
     // Title row ⓘ, copied from the One UI "Open with" sheet.
     val InfoIconSize = 20.dp
