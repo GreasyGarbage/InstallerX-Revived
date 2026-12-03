@@ -9,6 +9,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -22,10 +23,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rosan.installer.R
@@ -36,6 +35,7 @@ import com.rosan.installer.domain.engine.model.packageinfo.AppEntity
 import com.rosan.installer.domain.engine.model.packageinfo.sortedBest
 import com.rosan.installer.domain.engine.model.source.DataType
 import com.rosan.installer.domain.engine.usecase.AnalyzeInstallStateUseCase
+import com.rosan.installer.domain.settings.model.config.ConfigModel
 import com.rosan.installer.ui.core.icons.AppIcons
 import com.rosan.installer.ui.family.md3.installer.components.WarningTextBlock
 import com.rosan.installer.ui.family.md3.installer.components.failedIcon
@@ -44,8 +44,13 @@ import com.rosan.installer.ui.family.md3.installer.dialog.DialogInnerParams
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogParams
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogParamsType
 import com.rosan.installer.ui.family.md3.installer.dialog.dialogButtons
+import com.rosan.installer.ui.family.oneui.installer.LocalUseOneUiDialog
+import com.rosan.installer.ui.family.oneui.installer.OneUiSwitchRow
+import com.rosan.installer.ui.family.oneui.installer.oneUiAwareHorizontalAlignment
+import com.rosan.installer.ui.family.oneui.installer.oneUiAwareTextAlign
 import com.rosan.installer.ui.feature.installer.InstallerViewAction
 import com.rosan.installer.ui.feature.installer.InstallerViewModel
+import com.rosan.installer.ui.feature.installer.InstallerViewSettings
 import com.rosan.installer.ui.feature.installer.mapper.InstallNoticeResources
 import com.rosan.installer.ui.feature.installer.mapper.InstallStateUiMapper
 import com.rosan.installer.ui.md3.widgets.chip.Chip
@@ -373,7 +378,7 @@ fun installPrepareDialog(viewModel: InstallerViewModel): DialogParams {
         text = DialogInnerParams(
             DialogParamsType.InstallerPrepareInstall.id,
         ) {
-            LazyColumn(horizontalAlignment = Alignment.CenterHorizontally) {
+            LazyColumn(horizontalAlignment = oneUiAwareHorizontalAlignment()) {
                 item {
                     InstallInfoChipGroup(
                         confirmLabel = stringResource(R.string.confirm),
@@ -400,7 +405,7 @@ fun installPrepareDialog(viewModel: InstallerViewModel): DialogParams {
                             Text(
                                 text = (primaryEntity as AppEntity.ModuleEntity).description,
                                 style = MaterialTheme.typography.bodyMedium,
-                                textAlign = TextAlign.Center,
+                                textAlign = oneUiAwareTextAlign(),
                                 modifier = Modifier.padding(12.dp),
                             )
                         }
@@ -412,48 +417,52 @@ fun installPrepareDialog(viewModel: InstallerViewModel): DialogParams {
                         enter = fadeIn() + expandVertically(),
                         exit = fadeOut() + shrinkVertically(),
                     ) {
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            Chip(
-                                selected = config.autoDelete, // Read directly from config
-                                onClick = {
-                                    // Update via ViewModel
-                                    viewModel.updateConfig { it.copy(autoDelete = !it.autoDelete) }
-                                },
-                                label = stringResource(id = R.string.config_auto_delete),
-                                icon = AppIcons.Delete,
-                            )
-                            Chip(
-                                selected = config.displaySdk, // Read directly from config
-                                onClick = {
-                                    // Update via ViewModel
-                                    viewModel.updateConfig { it.copy(displaySdk = !it.displaySdk) }
-                                },
-                                label = stringResource(id = R.string.config_display_sdk_version),
-                                icon = AppIcons.Info,
-                            )
-                            Chip(
-                                selected = config.displaySize, // Read directly from config
-                                onClick = {
-                                    // Update via ViewModel
-                                    viewModel.updateConfig { it.copy(displaySize = !it.displaySize) }
-                                },
-                                label = stringResource(id = R.string.config_display_size),
-                                icon = AppIcons.ShowSize,
-                            )
-                            if (DeviceConfig.currentManufacturer == Manufacturer.OPPO ||
-                                DeviceConfig.currentManufacturer == Manufacturer.ONEPLUS
+                        if (LocalUseOneUiDialog.current) {
+                            OneUiTemporarySettings(viewModel = viewModel, config = config, settings = settings)
+                        } else {
+                            FlowRow(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 Chip(
-                                    selected = settings.showOPPOSpecial, // From viewSettings
+                                    selected = config.autoDelete, // Read directly from config
                                     onClick = {
-                                        val newValue = !settings.showOPPOSpecial
-                                        viewModel.dispatch(InstallerViewAction.SetTempShowOPPOSpecial(newValue))
+                                        // Update via ViewModel
+                                        viewModel.updateConfig { it.copy(autoDelete = !it.autoDelete) }
                                     },
-                                    label = stringResource(id = R.string.installer_show_oem_special),
-                                    icon = AppIcons.OEMSpecial,
+                                    label = stringResource(id = R.string.config_auto_delete),
+                                    icon = AppIcons.Delete,
                                 )
+                                Chip(
+                                    selected = config.displaySdk, // Read directly from config
+                                    onClick = {
+                                        // Update via ViewModel
+                                        viewModel.updateConfig { it.copy(displaySdk = !it.displaySdk) }
+                                    },
+                                    label = stringResource(id = R.string.config_display_sdk_version),
+                                    icon = AppIcons.Info,
+                                )
+                                Chip(
+                                    selected = config.displaySize, // Read directly from config
+                                    onClick = {
+                                        // Update via ViewModel
+                                        viewModel.updateConfig { it.copy(displaySize = !it.displaySize) }
+                                    },
+                                    label = stringResource(id = R.string.config_display_size),
+                                    icon = AppIcons.ShowSize,
+                                )
+                                if (DeviceConfig.currentManufacturer == Manufacturer.OPPO ||
+                                    DeviceConfig.currentManufacturer == Manufacturer.ONEPLUS
+                                ) {
+                                    Chip(
+                                        selected = settings.showOPPOSpecial, // From viewSettings
+                                        onClick = {
+                                            val newValue = !settings.showOPPOSpecial
+                                            viewModel.dispatch(InstallerViewAction.SetTempShowOPPOSpecial(newValue))
+                                        },
+                                        label = stringResource(id = R.string.installer_show_oem_special),
+                                        icon = AppIcons.OEMSpecial,
+                                    )
+                                }
                             }
                         }
                     }
@@ -561,4 +570,40 @@ fun installPrepareDialog(viewModel: InstallerViewModel): DialogParams {
             // --- BuildList END ---
         },
     )
+}
+
+/**
+ * One UI presentation of the temporary per-session settings: switch rows instead of chips.
+ * The toggles and their targets match the Material chip row above.
+ */
+@Composable
+private fun OneUiTemporarySettings(viewModel: InstallerViewModel, config: ConfigModel, settings: InstallerViewSettings) {
+    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+        OneUiSwitchRow(
+            label = stringResource(id = R.string.config_auto_delete),
+            checked = config.autoDelete,
+            onCheckedChange = { viewModel.updateConfig { it.copy(autoDelete = !it.autoDelete) } },
+        )
+        OneUiSwitchRow(
+            label = stringResource(id = R.string.config_display_sdk_version),
+            checked = config.displaySdk,
+            onCheckedChange = { viewModel.updateConfig { it.copy(displaySdk = !it.displaySdk) } },
+        )
+        OneUiSwitchRow(
+            label = stringResource(id = R.string.config_display_size),
+            checked = config.displaySize,
+            onCheckedChange = { viewModel.updateConfig { it.copy(displaySize = !it.displaySize) } },
+        )
+        if (DeviceConfig.currentManufacturer == Manufacturer.OPPO ||
+            DeviceConfig.currentManufacturer == Manufacturer.ONEPLUS
+        ) {
+            OneUiSwitchRow(
+                label = stringResource(id = R.string.installer_show_oem_special),
+                checked = settings.showOPPOSpecial,
+                onCheckedChange = {
+                    viewModel.dispatch(InstallerViewAction.SetTempShowOPPOSpecial(!settings.showOPPOSpecial))
+                },
+            )
+        }
+    }
 }

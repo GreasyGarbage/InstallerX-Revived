@@ -2,7 +2,9 @@
 // Copyright (C) 2026 InstallerX Revived contributors
 package com.rosan.installer.ui.family.oneui.installer
 
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
@@ -52,7 +54,7 @@ fun OneUiInstallerPage(session: InstallerSessionRepository, viewModel: Installer
         LocalInstallerColorScheme provides colorScheme,
         LocalUseOneUiDialog provides true,
     ) {
-        Material3InstallerTheme(colorScheme = colorScheme) {
+        OneUiMaterialTheme(colorScheme = colorScheme) {
             if (stage is InstallerStage.InstallingModule) {
                 // Module output is a long scrolling log; keep the existing bottom sheet for it.
                 val sheetState = rememberBottomSheetState(
@@ -122,5 +124,15 @@ fun OneUiInstallerPage(session: InstallerSessionRepository, viewModel: Installer
                 )
             }
         }
+    }
+}
+
+/** Material 3 theme for shared dialog widgets, using Samsung's system font. */
+@Composable
+private fun OneUiMaterialTheme(colorScheme: ColorScheme, content: @Composable () -> Unit) {
+    Material3InstallerTheme(colorScheme = colorScheme) {
+        val baseTypography = MaterialTheme.typography
+        val typography = remember(baseTypography) { baseTypography.withFontFamily(oneUiFontFamily()) }
+        MaterialTheme(colorScheme = colorScheme, typography = typography, content = content)
     }
 }

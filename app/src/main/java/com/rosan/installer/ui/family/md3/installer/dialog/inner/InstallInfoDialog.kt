@@ -75,6 +75,7 @@ import com.rosan.installer.ui.family.md3.installer.dialog.DialogParamsType
 import com.rosan.installer.ui.family.oneui.installer.LocalUseOneUiDialog
 import com.rosan.installer.ui.family.oneui.installer.oneUiAwareArrangement
 import com.rosan.installer.ui.family.oneui.installer.oneUiAwareHorizontalAlignment
+import com.rosan.installer.ui.family.oneui.installer.oneUiAwareSubtitleGap
 import com.rosan.installer.ui.family.oneui.installer.oneUiAwareTextAlign
 import com.rosan.installer.ui.feature.installer.InstallerStage
 import com.rosan.installer.ui.feature.installer.InstallerViewAction
@@ -274,7 +275,7 @@ fun installInfoDialog(viewModel: InstallerViewModel, onTitleExtraClick: () -> Un
                 when (entityToInstall) {
                     is AppEntity.BaseEntity -> {
                         if (preInstallAppInfo == null) {
-                            Spacer(modifier = Modifier.size(8.dp))
+                            Spacer(modifier = Modifier.size(oneUiAwareSubtitleGap()))
                             // 首次安装或无法获取旧信息: 只显示新版本，不带前缀
                             Text(
                                 text = stringResource(
@@ -292,7 +293,7 @@ fun installInfoDialog(viewModel: InstallerViewModel, onTitleExtraClick: () -> Un
                             preInstallAppInfo.versionName == entityToInstall.versionName &&
                             preInstallAppInfo.versionCode == entityToInstall.versionCode
                         ) {
-                            Spacer(modifier = Modifier.size(8.dp))
+                            Spacer(modifier = Modifier.size(oneUiAwareSubtitleGap()))
                             Text(
                                 text = stringResource(
                                     R.string.installer_version,
@@ -303,7 +304,7 @@ fun installInfoDialog(viewModel: InstallerViewModel, onTitleExtraClick: () -> Un
                                 modifier = Modifier.basicMarquee(),
                             )
                         } else {
-                            Spacer(modifier = Modifier.size(8.dp))
+                            Spacer(modifier = Modifier.size(oneUiAwareSubtitleGap()))
                             //
                             // true = singleLine, false = multiLine
                             val defaultIsSingleLine = settings.versionCompareInSingleLine
@@ -359,7 +360,7 @@ fun installInfoDialog(viewModel: InstallerViewModel, onTitleExtraClick: () -> Un
                     is AppEntity.ModuleEntity -> {
                         val installedModuleInfo = currentPackage.installedModuleInfo
                         if (installedModuleInfo == null) {
-                            Spacer(modifier = Modifier.size(8.dp))
+                            Spacer(modifier = Modifier.size(oneUiAwareSubtitleGap()))
                             Text(
                                 text = stringResource(
                                     R.string.installer_version,
@@ -374,7 +375,7 @@ fun installInfoDialog(viewModel: InstallerViewModel, onTitleExtraClick: () -> Un
                             installedModuleInfo.version == entityToInstall.version &&
                             installedModuleInfo.versionCode == entityToInstall.versionCode
                         ) {
-                            Spacer(modifier = Modifier.size(8.dp))
+                            Spacer(modifier = Modifier.size(oneUiAwareSubtitleGap()))
                             Text(
                                 text = stringResource(
                                     R.string.installer_version,
@@ -385,7 +386,7 @@ fun installInfoDialog(viewModel: InstallerViewModel, onTitleExtraClick: () -> Un
                                 modifier = Modifier.basicMarquee(),
                             )
                         } else {
-                            Spacer(modifier = Modifier.size(8.dp))
+                            Spacer(modifier = Modifier.size(oneUiAwareSubtitleGap()))
                             val defaultIsSingleLine = settings.versionCompareInSingleLine
                             var contentState by remember {
                                 mutableStateOf(Pair(defaultIsSingleLine, false))
@@ -545,7 +546,7 @@ fun installInfoDialog(viewModel: InstallerViewModel, onTitleExtraClick: () -> Un
                 val installedSize = preInstallAppInfo?.packageSize ?: 0L
                 AnimatedVisibility(visible = config.displaySize && totalSize > 0L) {
                     Column {
-                        Spacer(modifier = Modifier.size(8.dp))
+                        Spacer(modifier = Modifier.size(oneUiAwareSubtitleGap()))
                         SizeInfoDisplay(
                             oldSize = installedSize,
                             newSize = totalSize,

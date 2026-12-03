@@ -2,9 +2,11 @@
 // Copyright (C) 2026 InstallerX Revived contributors
 package com.rosan.installer.ui.family.oneui.installer
 
+import android.graphics.Typeface
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -12,7 +14,9 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -177,3 +181,35 @@ fun oneUiAwareTextAlign(): TextAlign = if (LocalUseOneUiDialog.current) TextAlig
 @Composable
 @ReadOnlyComposable
 fun oneUiAwareArrangement(): Arrangement.Horizontal = if (LocalUseOneUiDialog.current) Arrangement.Start else Arrangement.Center
+
+/**
+ * Samsung's system UI font.
+ *
+ * On One UI, apps that use the platform default get Roboto; Samsung's own apps (and SESL) ask for
+ * the "sec" family, which follows the font chosen in Settings > Display > Font size and style.
+ * On other devices "sec" doesn't exist and [Typeface.create] falls back to the default font.
+ */
+internal fun oneUiFontFamily(): FontFamily = FontFamily(Typeface.create("sec", Typeface.NORMAL))
+
+internal fun Typography.withFontFamily(fontFamily: FontFamily): Typography = copy(
+    displayLarge = displayLarge.copy(fontFamily = fontFamily),
+    displayMedium = displayMedium.copy(fontFamily = fontFamily),
+    displaySmall = displaySmall.copy(fontFamily = fontFamily),
+    headlineLarge = headlineLarge.copy(fontFamily = fontFamily),
+    headlineMedium = headlineMedium.copy(fontFamily = fontFamily),
+    headlineSmall = headlineSmall.copy(fontFamily = fontFamily),
+    titleLarge = titleLarge.copy(fontFamily = fontFamily),
+    titleMedium = titleMedium.copy(fontFamily = fontFamily),
+    titleSmall = titleSmall.copy(fontFamily = fontFamily),
+    bodyLarge = bodyLarge.copy(fontFamily = fontFamily),
+    bodyMedium = bodyMedium.copy(fontFamily = fontFamily),
+    bodySmall = bodySmall.copy(fontFamily = fontFamily),
+    labelLarge = labelLarge.copy(fontFamily = fontFamily),
+    labelMedium = labelMedium.copy(fontFamily = fontFamily),
+    labelSmall = labelSmall.copy(fontFamily = fontFamily),
+)
+
+/** Tight line spacing for the header subtitle in the One UI dialog, the Material default otherwise. */
+@Composable
+@ReadOnlyComposable
+fun oneUiAwareSubtitleGap(): Dp = if (LocalUseOneUiDialog.current) 2.dp else 8.dp
