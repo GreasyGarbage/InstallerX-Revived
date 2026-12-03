@@ -97,7 +97,7 @@ fun OneUiDialog(
                 },
         ) {
             val isLargeScreen = maxWidth >= OneUiDialogTokens.LargeScreenThreshold
-            val maxPanelHeight = maxHeight * 0.85f
+            val maxPanelHeight = maxHeight * OneUiDialogTokens.MaxHeightFraction
             val shape = RoundedCornerShape(OneUiDialogTokens.CornerRadius)
 
             Column(

@@ -38,6 +38,9 @@ internal object OneUiDialogTokens {
     val TitlePaddingTop = 24.dp
     val LargeScreenWidth = 360.dp
     val LargeScreenThreshold = 600.dp
+
+    // sesl_dialog_fixed_height_major
+    const val MaxHeightFraction = 0.8f
     val IconSize = 48.dp
     val IconSpacing = 14.dp
     val SectionSpacing = 16.dp
@@ -48,7 +51,9 @@ internal object OneUiDialogTokens {
     val ButtonBarHeight = 48.dp
     val ButtonBarPaddingBottom = 20.dp
     val ButtonInsetHorizontal = 4.dp
-    val ButtonShapeCorner = 12.dp
+
+    // sesl_dialog_btn_default_ripple_shape_mask: the press highlight is a pill.
+    val ButtonShapeCorner = 26.dp
     val ButtonDividerWidth = 1.dp
     val ButtonDividerHeight = 16.dp
     const val ButtonDividerAlpha = 0.23f
@@ -59,7 +64,9 @@ internal object OneUiDialogTokens {
     val SubtitleTextSize = 13.sp
     val BodyTextSize = 14.sp
     val BodyLineHeight = 20.sp
-    val SwitchLabelTextSize = 16.sp
+
+    // sesl_list_primary_text_size
+    val SwitchLabelTextSize = 17.sp
 
     // sesl_switch_track_* / sesl_switch_thumb_*
     val SwitchWidth = 32.dp

@@ -132,7 +132,7 @@ fun OneUiInstallerPage(session: InstallerSessionRepository, viewModel: Installer
 private fun OneUiMaterialTheme(colorScheme: ColorScheme, content: @Composable () -> Unit) {
     Material3InstallerTheme(colorScheme = colorScheme) {
         val baseTypography = MaterialTheme.typography
-        val typography = remember(baseTypography) { baseTypography.withFontFamily(OneUiFont.family()) }
+        val typography = remember(baseTypography) { baseTypography.withFontFamily(OneUiFont.family) }
         MaterialTheme(colorScheme = colorScheme, typography = typography, content = content)
     }
 }
