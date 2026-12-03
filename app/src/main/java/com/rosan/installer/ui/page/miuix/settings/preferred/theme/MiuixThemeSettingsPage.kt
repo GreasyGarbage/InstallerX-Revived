@@ -45,6 +45,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rosan.installer.R
+import com.rosan.installer.domain.settings.model.preferences.InstallerDialogStyle
 import com.rosan.installer.domain.settings.model.preferences.PredictiveBackAnimation
 import com.rosan.installer.domain.settings.model.preferences.PredictiveBackExitDirection
 import com.rosan.installer.domain.settings.model.preferences.theme.PaletteStyle
@@ -155,6 +156,18 @@ fun MiuixThemeSettingsPage(
                                     },
                                 )
                             }
+                            MiuixSwitchWidget(
+                                title = stringResource(R.string.theme_settings_oneui_install_dialog),
+                                description = stringResource(R.string.theme_settings_oneui_install_dialog_desc),
+                                checked = uiState.installerDialogStyle == InstallerDialogStyle.OneUi,
+                                onCheckedChange = {
+                                    viewModel.dispatch(
+                                        ThemeSettingsAction.SetInstallerDialogStyle(
+                                            if (it) InstallerDialogStyle.OneUi else InstallerDialogStyle.FollowTheme,
+                                        ),
+                                    )
+                                },
+                            )
                         }
                     }
                     item { SmallTitle(stringResource(R.string.theme_settings_miuix_ui)) }

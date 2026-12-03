@@ -30,11 +30,22 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.unit.dp
+import com.rosan.installer.ui.page.oneui.installer.LocalUseOneUiDialog
+import com.rosan.installer.ui.page.oneui.installer.OneUiDialogButtonBar
 import kotlinx.coroutines.delay
 
 @Composable
 fun dialogButtons(id: String, content: (@Composable () -> List<DialogButton>)) = DialogInnerParams(id) {
     val buttons = content.invoke()
+    if (LocalUseOneUiDialog.current) {
+        OneUiDialogButtonBar(buttons)
+    } else {
+        MaterialDialogButtons(buttons)
+    }
+}
+
+@Composable
+private fun MaterialDialogButtons(buttons: List<DialogButton>) {
     Column(
         modifier = Modifier.clip(RoundedCornerShape(12.dp)),
         verticalArrangement = Arrangement.spacedBy(4.dp),

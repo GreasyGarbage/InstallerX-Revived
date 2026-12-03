@@ -58,6 +58,7 @@ class AppDataStore(private val dataStore: DataStore<Preferences>, private val js
         val PREDICTIVE_BACK_ANIMATION = register(stringPreferencesKey("predictive_back_animation"), PreferenceValueType.STRING)
         val PREDICTIVE_BACK_EXIT_DIRECTION =
             register(stringPreferencesKey("predictive_back_exit_direction"), PreferenceValueType.STRING)
+        val INSTALLER_DIALOG_STYLE = register(stringPreferencesKey("installer_dialog_style"), PreferenceValueType.STRING)
 
         // Operation History
         val OPERATION_HISTORY_ENABLED =

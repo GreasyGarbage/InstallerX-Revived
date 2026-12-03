@@ -34,9 +34,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -55,7 +58,6 @@ import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.toClipEntry
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rosan.installer.R
@@ -73,6 +75,10 @@ import com.rosan.installer.ui.page.main.installer.InstallerViewModel
 import com.rosan.installer.ui.page.main.installer.dialog.DialogInnerParams
 import com.rosan.installer.ui.page.main.installer.dialog.DialogParams
 import com.rosan.installer.ui.page.main.installer.dialog.DialogParamsType
+import com.rosan.installer.ui.page.oneui.installer.LocalUseOneUiDialog
+import com.rosan.installer.ui.page.oneui.installer.oneUiAwareArrangement
+import com.rosan.installer.ui.page.oneui.installer.oneUiAwareHorizontalAlignment
+import com.rosan.installer.ui.page.oneui.installer.oneUiAwareTextAlign
 import com.rosan.installer.ui.util.formatSize
 import com.rosan.installer.ui.util.toAndroidVersionName
 import com.rosan.installer.util.toast
@@ -164,7 +170,7 @@ fun installInfoDialog(viewModel: InstallerViewModel, onTitleExtraClick: () -> Un
             // Use a Row with centered arrangement.
             // This will automatically center its visible children as a group.
             Row(
-                horizontalArrangement = Arrangement.Center,
+                horizontalArrangement = oneUiAwareArrangement(),
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.animateContentSize(),
             ) {
@@ -199,17 +205,23 @@ fun installInfoDialog(viewModel: InstallerViewModel, onTitleExtraClick: () -> Un
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Spacer(modifier = Modifier.width(8.dp))
 
+                        val useOneUi = LocalUseOneUiDialog.current
                         IconButton(
                             modifier = Modifier
                                 .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.primaryContainer)
+                                .background(if (useOneUi) Color.Transparent else MaterialTheme.colorScheme.primaryContainer)
                                 .size(24.dp),
                             colors = IconButtonDefaults.iconButtonColors(
-                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                contentColor = if (useOneUi) LocalContentColor.current else MaterialTheme.colorScheme.onPrimaryContainer,
                             ),
                             onClick = onTitleExtraClick,
                         ) {
-                            if (isModule) {
+                            if (useOneUi) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Info,
+                                    contentDescription = stringResource(R.string.installer_settings),
+                                )
+                            } else if (isModule) {
                                 Icon(
                                     imageVector = AppIcons.Xposed,
                                     contentDescription = null,
@@ -233,14 +245,14 @@ fun installInfoDialog(viewModel: InstallerViewModel, onTitleExtraClick: () -> Un
             val scope = rememberCoroutineScope()
 
             Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
+                horizontalAlignment = oneUiAwareHorizontalAlignment(),
                 // verticalArrangement = Arrangement.spacedBy(4.dp) // Removed to avoid spacing issues during animation
             ) {
                 // --- PackageName Display  ---
                 val rawPackageName = entityToInstall.packageName
                 Text(
                     stringResource(R.string.installer_package_name, rawPackageName),
-                    textAlign = TextAlign.Center,
+                    textAlign = oneUiAwareTextAlign(),
                     modifier = Modifier
                         .basicMarquee()
                         .pointerInput(rawPackageName) {
@@ -270,7 +282,7 @@ fun installInfoDialog(viewModel: InstallerViewModel, onTitleExtraClick: () -> Un
                                     entityToInstall.versionName,
                                     entityToInstall.versionCode,
                                 ),
-                                textAlign = TextAlign.Center,
+                                textAlign = oneUiAwareTextAlign(),
                                 modifier = Modifier.basicMarquee(),
                             )
                         } else if (
@@ -287,7 +299,7 @@ fun installInfoDialog(viewModel: InstallerViewModel, onTitleExtraClick: () -> Un
                                     entityToInstall.versionName,
                                     entityToInstall.versionCode,
                                 ),
-                                textAlign = TextAlign.Center,
+                                textAlign = oneUiAwareTextAlign(),
                                 modifier = Modifier.basicMarquee(),
                             )
                         } else {
@@ -354,7 +366,7 @@ fun installInfoDialog(viewModel: InstallerViewModel, onTitleExtraClick: () -> Un
                                     entityToInstall.version,
                                     entityToInstall.versionCode,
                                 ),
-                                textAlign = TextAlign.Center,
+                                textAlign = oneUiAwareTextAlign(),
                                 modifier = Modifier.basicMarquee(),
                             )
                         } else if (
@@ -369,7 +381,7 @@ fun installInfoDialog(viewModel: InstallerViewModel, onTitleExtraClick: () -> Un
                                     entityToInstall.version,
                                     entityToInstall.versionCode,
                                 ),
-                                textAlign = TextAlign.Center,
+                                textAlign = oneUiAwareTextAlign(),
                                 modifier = Modifier.basicMarquee(),
                             )
                         } else {
@@ -419,7 +431,7 @@ fun installInfoDialog(viewModel: InstallerViewModel, onTitleExtraClick: () -> Un
                                 R.string.installer_author,
                                 entityToInstall.author,
                             ),
-                            textAlign = TextAlign.Center,
+                            textAlign = oneUiAwareTextAlign(),
                             modifier = Modifier.basicMarquee(),
                             style = MaterialTheme.typography.bodyMedium,
                         )
@@ -496,7 +508,7 @@ fun installInfoDialog(viewModel: InstallerViewModel, onTitleExtraClick: () -> Un
                                     } else {
                                         // expanded multi-line: 每个 SDK 独占一行，label 只出现一次（左侧），值使用 value-format 显示带 "(Android N)"
                                         Column(
-                                            horizontalAlignment = Alignment.CenterHorizontally,
+                                            horizontalAlignment = oneUiAwareHorizontalAlignment(),
                                             verticalArrangement = Arrangement.spacedBy(4.dp),
                                             modifier = Modifier.fillMaxWidth(),
                                         ) {
@@ -552,14 +564,14 @@ fun installInfoDialog(viewModel: InstallerViewModel, onTitleExtraClick: () -> Un
 
                 AnimatedVisibility(visible = showOsdkInfo) {
                     Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
+                        horizontalAlignment = oneUiAwareHorizontalAlignment(),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Spacer(modifier = Modifier.height(8.dp))
                         (entityToInstall as? AppEntity.BaseEntity)?.minOsdkVersion?.let { osdk ->
                             Text(
                                 text = stringResource(R.string.installer_package_minOsdkVersion, osdk),
-                                textAlign = TextAlign.Center,
+                                textAlign = oneUiAwareTextAlign(),
                                 style = MaterialTheme.typography.bodyMedium,
                             )
                         }
@@ -600,14 +612,14 @@ private fun ModuleVersionCompareMultiLine(installedModuleInfo: InstalledModuleIn
         stringResource(R.string.upgrade_version_prefix)
     }
 
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(horizontalAlignment = oneUiAwareHorizontalAlignment()) {
         Text(
             text = stringResource(
                 R.string.version_with_prefix_format,
                 oldPrefix,
                 oldVersionFormatted,
             ),
-            textAlign = TextAlign.Center,
+            textAlign = oneUiAwareTextAlign(),
             modifier = Modifier.basicMarquee(),
         )
 
@@ -625,7 +637,7 @@ private fun ModuleVersionCompareMultiLine(installedModuleInfo: InstalledModuleIn
                 newVersionFormatted,
             ),
             color = statusColor,
-            textAlign = TextAlign.Center,
+            textAlign = oneUiAwareTextAlign(),
             modifier = Modifier.basicMarquee(),
         )
     }
@@ -648,10 +660,10 @@ private fun ModuleVersionCompareSingleLine(installedModuleInfo: InstalledModuleI
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
+        horizontalArrangement = oneUiAwareArrangement(),
         modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
     ) {
-        Text(text = oldVersionText, textAlign = TextAlign.Center)
+        Text(text = oldVersionText, textAlign = oneUiAwareTextAlign())
         Icon(
             imageVector = AppIcons.ArrowRight,
             contentDescription = "to",
@@ -661,7 +673,7 @@ private fun ModuleVersionCompareSingleLine(installedModuleInfo: InstalledModuleI
         Text(
             text = newVersionText,
             color = color,
-            textAlign = TextAlign.Center,
+            textAlign = oneUiAwareTextAlign(),
         )
     }
 }
@@ -713,7 +725,7 @@ private fun VersionCompareMultiLine(preInstallAppInfo: InstalledAppInfo, entityT
 
     // 6. Build the UI
     Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
+        horizontalAlignment = oneUiAwareHorizontalAlignment(),
     ) {
         Text(
             // Old version with prefix
@@ -722,7 +734,7 @@ private fun VersionCompareMultiLine(preInstallAppInfo: InstalledAppInfo, entityT
                 oldPrefix,
                 oldVersionFormatted,
             ),
-            textAlign = TextAlign.Center,
+            textAlign = oneUiAwareTextAlign(),
             modifier = Modifier.basicMarquee(),
         )
 
@@ -741,7 +753,7 @@ private fun VersionCompareMultiLine(preInstallAppInfo: InstalledAppInfo, entityT
                 newVersionFormatted,
             ),
             color = statusColor,
-            textAlign = TextAlign.Center,
+            textAlign = oneUiAwareTextAlign(),
             modifier = Modifier.basicMarquee(),
         )
     }
@@ -772,17 +784,17 @@ private fun VersionCompareSingleLine(preInstallAppInfo: InstalledAppInfo, entity
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
+        horizontalArrangement = oneUiAwareArrangement(),
         modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
     ) {
-        Text(text = oldVersionText, textAlign = TextAlign.Center)
+        Text(text = oldVersionText, textAlign = oneUiAwareTextAlign())
         Icon(
             imageVector = AppIcons.ArrowRight,
             contentDescription = "to",
             tint = color,
             modifier = Modifier.size(24.dp),
         )
-        Text(text = newVersionText, color = color, textAlign = TextAlign.Center)
+        Text(text = newVersionText, color = color, textAlign = oneUiAwareTextAlign())
     }
 }
 
@@ -984,7 +996,7 @@ private fun SizeInfoDisplay(oldSize: Long, newSize: Long, hideIdenticalCompariso
         ) { isDiffMode ->
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center,
+                horizontalArrangement = oneUiAwareArrangement(),
                 modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
             ) {
                 // Label: "Size:"
