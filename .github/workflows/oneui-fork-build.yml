@@ -92,8 +92,11 @@ jobs:
         if: failure()
         run: |
           if [ -f build.log ]; then
-            grep -E '^e: |error:|FAILURE:|What went wrong' build.log | head -40 | while IFS= read -r line; do
-              echo "::error::${line}"
+            {
+              grep -E '^e: ' build.log | head -40
+              grep -A 12 'What went wrong' build.log | head -60
+            } | sed 's/%/%25/g' | while IFS= read -r line; do
+              [ -n "${line}" ] && echo "::error::${line}"
             done
           fi
 
