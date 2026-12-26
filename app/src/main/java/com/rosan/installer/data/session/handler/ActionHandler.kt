@@ -46,6 +46,7 @@ import com.rosan.installer.domain.session.model.ProgressEntity
 import com.rosan.installer.domain.session.model.SelectInstallEntity
 import com.rosan.installer.domain.session.model.UnarchiveErrorInfo
 import com.rosan.installer.domain.session.model.sessionIdOrNull
+import com.rosan.installer.domain.session.repository.InstallerSessionRepository
 import com.rosan.installer.domain.session.repository.NetworkResolver
 import com.rosan.installer.domain.settings.model.config.Authorizer
 import com.rosan.installer.domain.settings.model.config.BiometricAuthMode
@@ -58,7 +59,10 @@ import com.rosan.installer.domain.settings.repository.StringSetting
 import com.rosan.installer.framework.auth.safeBiometricAuthOrThrow
 import com.rosan.installer.framework.packageupdate.SelfUpdateRecoveryManager
 import com.rosan.installer.util.getErrorMessage
+import com.rosan.installer.util.isAuthorizerUnavailable
 import java.io.File
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.TimeSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -66,6 +70,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
@@ -254,7 +259,7 @@ class ActionHandler(override val scope: CoroutineScope, override val session: In
 
             is InstallerSessionRepositoryImpl.Action.Analyse -> analyse()
 
-            is InstallerSessionRepositoryImpl.Action.Install -> handleSingleInstall(action.triggerAuth)
+            is InstallerSessionRepositoryImpl.Action.Install -> handleSingleInstall(action.triggerAuth, action.background)
 
             is InstallerSessionRepositoryImpl.Action.InstallMultiple -> handleMultiInstall(action.triggerAuth)
 
@@ -466,12 +471,15 @@ class ActionHandler(override val scope: CoroutineScope, override val session: In
         BiometricAuthMode.FollowConfig.value,
     ).first().let { BiometricAuthMode.fromValueOrDefault(it) }
 
-    private suspend fun handleSingleInstall(triggerAuth: Boolean) {
-        if (triggerAuth) {
-            requestUserBiometricAuthentication(true)
-        }
-        session.moduleLog = emptyList()
-        performInstallLogic()
+    private suspend fun handleSingleInstall(triggerAuth: Boolean, background: Boolean) {
+        val isRetry = session.progress.first() is ProgressEntity.InstallFailed
+        executeSingleInstall(
+            session = session,
+            triggerAuth = triggerAuth,
+            background = background,
+            authenticate = { requestUserBiometricAuthentication(true) },
+            performInstall = { keepRetryVisible(isRetry, install = ::performInstallLogic) },
+        )
     }
 
     private suspend fun handleMultiInstall(triggerAuth: Boolean) {
@@ -994,10 +1002,10 @@ class ActionHandler(override val scope: CoroutineScope, override val session: In
         Timber.d("[id=$sessionId] clearCacheDirectory: Clearing cache...")
 
         // 1. Clear file system trackers
-        sourceResolver.getTrackedCloseables().forEach { runCatching { it.close() } }
+        sourceResolver.getTrackedCloseables().forEach { val _ = runCatching { it.close() } }
 
         // 2. Clear physical cache files
-        File(cacheDirectory).runCatching {
+        val _ = File(cacheDirectory).runCatching {
             if (exists()) deleteRecursively()
         }
 
@@ -1038,6 +1046,47 @@ class ActionHandler(override val scope: CoroutineScope, override val session: In
         const val INVALID_UID = -1
     }
 }
+
+internal suspend fun executeSingleInstall(
+    session: InstallerSessionRepository,
+    triggerAuth: Boolean,
+    background: Boolean,
+    authenticate: suspend () -> Unit,
+    performInstall: suspend () -> Unit,
+) {
+    if (triggerAuth) {
+        authenticate()
+    }
+    if (background) {
+        session.background(true)
+    }
+    session.moduleLog = emptyList()
+    performInstall()
+}
+
+/**
+ * Delays an immediate authorizer failure on a retry.
+ *
+ * Session progress keeps only the latest state, so a failure within a few milliseconds replaces
+ * the installing state before it is shown and the retry looks like it did nothing.
+ */
+internal suspend fun keepRetryVisible(
+    isRetry: Boolean,
+    timeSource: TimeSource = TimeSource.Monotonic,
+    install: suspend () -> Unit,
+) {
+    val startedAt = timeSource.markNow()
+    try {
+        install()
+    } catch (error: Exception) {
+        if (isRetry && error.isAuthorizerUnavailable()) {
+            delay(MIN_RETRY_VISIBLE_DURATION - startedAt.elapsedNow())
+        }
+        throw error
+    }
+}
+
+private val MIN_RETRY_VISIBLE_DURATION = 500.milliseconds
 
 internal fun shouldRequireInstallBiometricAuth(
     globalMode: BiometricAuthMode,

@@ -26,9 +26,9 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
@@ -80,8 +80,8 @@ class EditViewModel(
         initialValue = EditViewState(),
     )
 
-    private val _eventFlow = MutableSharedFlow<EditViewEvent>()
-    val eventFlow = _eventFlow.asSharedFlow()
+    val eventFlow: SharedFlow<EditViewEvent>
+        field = MutableSharedFlow<EditViewEvent>()
 
     init {
         loadData()
@@ -173,19 +173,19 @@ class EditViewModel(
             }.exceptionOrNull()?.message
 
             if (errorMessage != null) {
-                _eventFlow.emit(EditViewEvent.SnackBar(message = errorMessage))
+                eventFlow.emit(EditViewEvent.SnackBar(message = errorMessage))
             }
         }
     }
 
     private fun changeDataName(name: String) {
-        if (name.length > 20) return
+        if (name.length > MAX_NAME_LENGTH) return
         if (name.lines().size > 1) return
         _data.update { it.copy(name = name) }
     }
 
     private fun changeDataDescription(description: String) {
-        if (description.length > 4096) return
+        if (description.length > MAX_DESCRIPTION_LENGTH) return
         if (description.lines().size > 8) return
         _data.update { it.copy(description = description) }
     }
@@ -433,7 +433,7 @@ class EditViewModel(
 
             result.onSuccess {
                 _originalData.value = currentData
-                _eventFlow.emit(EditViewEvent.Saved)
+                eventFlow.emit(EditViewEvent.Saved)
             }.onFailure { error ->
                 Timber.e(error, "Failed to save config")
 
@@ -444,17 +444,25 @@ class EditViewModel(
                         SaveConfigUseCase.Error.INSTALLER_EMPTY -> R.string.config_error_installer
                         SaveConfigUseCase.Error.REQUESTER_NOT_FOUND -> R.string.config_error_package_not_found
                     }
-                    _eventFlow.emit(EditViewEvent.SnackBar(messageResId = errorResId))
+                    eventFlow.emit(EditViewEvent.SnackBar(messageResId = errorResId))
                 } else {
                     // Fallback to error message if present, otherwise use the localized unknown error resource
                     val errorMsg = error.message
                     if (!errorMsg.isNullOrBlank()) {
-                        _eventFlow.emit(EditViewEvent.SnackBar(message = errorMsg))
+                        eventFlow.emit(EditViewEvent.SnackBar(message = errorMsg))
                     } else {
-                        _eventFlow.emit(EditViewEvent.SnackBar(messageResId = R.string.installer_unknown_error))
+                        eventFlow.emit(EditViewEvent.SnackBar(messageResId = R.string.installer_unknown_error))
                     }
                 }
             }
         }
+    }
+
+    companion object {
+        /** Longest profile name the editor accepts. */
+        const val MAX_NAME_LENGTH = 20
+
+        /** Longest profile description the editor accepts. */
+        const val MAX_DESCRIPTION_LENGTH = 4096
     }
 }
