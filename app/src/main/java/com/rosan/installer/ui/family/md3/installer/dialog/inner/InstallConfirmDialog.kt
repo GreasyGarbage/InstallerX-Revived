@@ -15,7 +15,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.rosan.installer.R
 import com.rosan.installer.domain.session.model.ConfirmationRequestType
@@ -24,6 +23,8 @@ import com.rosan.installer.ui.family.md3.installer.dialog.DialogInnerParams
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogParams
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogParamsType
 import com.rosan.installer.ui.family.md3.installer.dialog.dialogButtons
+import com.rosan.installer.ui.family.oneui.installer.LocalUseOneUiDialog
+import com.rosan.installer.ui.family.oneui.installer.oneUiAwareTextAlign
 import com.rosan.installer.ui.feature.installer.InstallerStage
 import com.rosan.installer.ui.feature.installer.InstallerViewAction
 import com.rosan.installer.ui.feature.installer.InstallerViewModel
@@ -52,7 +53,7 @@ fun installConfirmDialog(viewModel: InstallerViewModel): DialogParams {
         title = DialogInnerParams(DialogParamsType.InstallerConfirm.id) {
             Text(
                 text = sessionInfo.appLabel.toString(),
-                textAlign = TextAlign.Center,
+                textAlign = oneUiAwareTextAlign(),
             )
         },
         text = DialogInnerParams(DialogParamsType.InstallerConfirm.id) {
@@ -82,8 +83,8 @@ fun installConfirmDialog(viewModel: InstallerViewModel): DialogParams {
 
             Text(
                 text = tipMessage,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(horizontal = 16.dp),
+                textAlign = oneUiAwareTextAlign(),
+                modifier = Modifier.padding(horizontal = if (LocalUseOneUiDialog.current) 0.dp else 16.dp),
             )
         },
         buttons = dialogButtons(DialogParamsType.InstallerConfirm.id) {

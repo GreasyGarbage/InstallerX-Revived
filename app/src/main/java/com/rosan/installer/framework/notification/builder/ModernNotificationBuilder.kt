@@ -75,6 +75,7 @@ class ModernNotificationBuilder(
         val isSameState = payload.state.isSameState
 
         val builder = createBaseBuilder(progress, showDialog, preferDynamicColor, fakeItemProgress)
+        helper.applySystemStyle(builder, payload.settings.systemStyleIcon)
 
         return when (progress) {
             is ProgressEntity.InstallResolving -> builder.setContentText(

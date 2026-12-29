@@ -186,14 +186,14 @@ fun OneUiDialog(
                         modifier = Modifier.padding(
                             start = OneUiDialogTokens.ContentPadding - OneUiDialogTokens.ButtonInsetHorizontal,
                             end = OneUiDialogTokens.ContentPadding - OneUiDialogTokens.ButtonInsetHorizontal,
-                            top = OneUiDialogTokens.SectionSpacing,
+                            top = if (body != null) OneUiDialogTokens.ButtonBarPaddingTopAfterBody else OneUiDialogTokens.ButtonBarPaddingTop,
                             bottom = OneUiDialogTokens.ButtonBarPaddingBottom,
                         ),
                     ) {
                         buttons()
                     }
                 } else {
-                    Box(modifier = Modifier.size(OneUiDialogTokens.ButtonBarPaddingBottom))
+                    Box(modifier = Modifier.size(OneUiDialogTokens.NoButtonsPaddingBottom))
                 }
             }
         }
@@ -263,7 +263,7 @@ private fun OneUiDialogHeader(
             .padding(
                 start = OneUiDialogTokens.ContentPadding,
                 end = OneUiDialogTokens.ContentPadding,
-                top = if (isAppRow) OneUiDialogTokens.AppRowPaddingTop else OneUiDialogTokens.TitlePaddingTop,
+                top = if (isAppRow) OneUiDialogTokens.AppRowPaddingTop else OneUiDialogTokens.PlainTitlePaddingTop,
             ),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(OneUiDialogTokens.IconSpacing),

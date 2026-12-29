@@ -44,6 +44,7 @@ class MiIslandNotificationBuilder(
         }
 
         val builder = createBaseBuilder(progress, payload.state.background, payload.settings.showDialog)
+        helper.applySystemStyle(builder, payload.settings.systemStyleIcon)
 
         var title = context.getString(R.string.installer_ready)
         var contentText = ""

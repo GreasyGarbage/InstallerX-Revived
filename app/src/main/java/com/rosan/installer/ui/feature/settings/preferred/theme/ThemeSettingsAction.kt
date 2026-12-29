@@ -45,4 +45,6 @@ sealed interface ThemeSettingsAction {
     data class SetPredictiveBackExitDirection(val direction: PredictiveBackExitDirection) : ThemeSettingsAction
 
     data class SetInstallerDialogStyle(val style: InstallerDialogStyle) : ThemeSettingsAction
+
+    data class SetSystemStyleNotificationIcon(val enabled: Boolean) : ThemeSettingsAction
 }

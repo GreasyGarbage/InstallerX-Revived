@@ -188,6 +188,7 @@ class AppSettingsRepositoryImpl(
             installerDialogStyle = InstallerDialogStyle.fromValueOrDefault(
                 prefs[AppDataStore.INSTALLER_DIALOG_STYLE],
             ),
+            systemStyleNotificationIcon = prefs[AppDataStore.SYSTEM_STYLE_NOTIFICATION_ICON] ?: false,
         )
     }.shareIn(
         scope = appScope,
@@ -280,6 +281,8 @@ class AppSettingsRepositoryImpl(
         BooleanSetting.UiDynColorFollowPkgIcon -> AppDataStore.UI_DYN_COLOR_FOLLOW_PKG_ICON
 
         BooleanSetting.LiveActivityDynColorFollowPkgIcon -> AppDataStore.LIVE_ACTIVITY_DYN_COLOR_FOLLOW_PKG_ICON
+
+        BooleanSetting.SystemStyleNotificationIcon -> AppDataStore.SYSTEM_STYLE_NOTIFICATION_ICON
 
         BooleanSetting.ShowLiveActivity -> AppDataStore.SHOW_LIVE_ACTIVITY
 

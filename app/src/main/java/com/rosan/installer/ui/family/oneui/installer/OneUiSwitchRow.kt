@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import com.rosan.installer.ui.theme.InstallerTheme
 import kotlin.math.max
@@ -47,6 +48,8 @@ fun OneUiSwitchRow(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
+    description: String? = null,
+    labelSize: TextUnit = OneUiDialogTokens.SwitchLabelTextSize,
 ) {
     val colors = oneUiDialogColors(InstallerTheme.isDark)
     Row(
@@ -61,16 +64,21 @@ fun OneUiSwitchRow(
                 indication = null,
                 onValueChange = onCheckedChange,
             )
-            .padding(vertical = 2.dp),
+            .padding(vertical = if (description != null) 8.dp else 2.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text(
-            text = label,
-            color = colors.title,
-            fontSize = OneUiDialogTokens.SwitchLabelTextSize,
-            modifier = Modifier.weight(1f),
-        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = label, color = colors.title, fontSize = labelSize)
+            if (description != null) {
+                Text(
+                    text = description,
+                    color = colors.subtitle,
+                    fontSize = OneUiDialogTokens.SubtitleTextSize,
+                    lineHeight = OneUiDialogTokens.ListSecondaryLineHeight,
+                )
+            }
+        }
         OneUiSwitch(checked = checked)
     }
 }

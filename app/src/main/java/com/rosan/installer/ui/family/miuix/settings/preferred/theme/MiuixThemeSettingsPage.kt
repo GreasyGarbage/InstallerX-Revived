@@ -169,6 +169,14 @@ fun MiuixThemeSettingsPage(
                                     )
                                 },
                             )
+                            MiuixSwitchWidget(
+                                title = stringResource(R.string.theme_settings_system_notification_icon),
+                                description = stringResource(R.string.theme_settings_system_notification_icon_desc),
+                                checked = uiState.systemStyleNotificationIcon,
+                                onCheckedChange = {
+                                    viewModel.dispatch(ThemeSettingsAction.SetSystemStyleNotificationIcon(it))
+                                },
+                            )
                         }
                     }
                     item { SmallTitle(stringResource(R.string.theme_settings_miuix_ui)) }

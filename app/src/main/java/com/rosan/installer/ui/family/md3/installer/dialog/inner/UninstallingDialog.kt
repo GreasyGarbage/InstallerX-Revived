@@ -19,6 +19,8 @@ import com.rosan.installer.ui.family.md3.installer.dialog.DialogInnerParams
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogParams
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogParamsType
 import com.rosan.installer.ui.family.md3.installer.dialog.dialogButtons
+import com.rosan.installer.ui.family.oneui.installer.LocalUseOneUiDialog
+import com.rosan.installer.ui.family.oneui.installer.OneUiInstallProgress
 import com.rosan.installer.ui.feature.installer.InstallerViewModel
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -35,6 +37,10 @@ fun uninstallingDialog(viewModel: InstallerViewModel): DialogParams {
         text = DialogInnerParams(
             DialogParamsType.InstallerInstalling.id,
         ) {
+            if (LocalUseOneUiDialog.current) {
+                OneUiInstallProgress()
+                return@DialogInnerParams
+            }
             Column {
                 Text(
                     text = stringResource(R.string.uninstall_progress_text),

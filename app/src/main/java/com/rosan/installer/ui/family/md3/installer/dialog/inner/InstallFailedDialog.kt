@@ -8,6 +8,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -30,6 +31,9 @@ import com.rosan.installer.ui.family.md3.installer.dialog.DialogParams
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogParamsType
 import com.rosan.installer.ui.family.md3.installer.dialog.dialogButtons
 import com.rosan.installer.ui.family.md3.widget.dialog.UninstallConfirmationDialog
+import com.rosan.installer.ui.family.oneui.installer.LocalUseOneUiDialog
+import com.rosan.installer.ui.family.oneui.installer.OneUiConfirmDialog
+import com.rosan.installer.ui.family.oneui.installer.OneUiSuggestionRow
 import com.rosan.installer.ui.feature.installer.InstallerViewAction
 import com.rosan.installer.ui.feature.installer.InstallerViewModel
 import com.rosan.installer.ui.md3.widgets.chip.Chip
@@ -106,7 +110,41 @@ private fun ErrorSuggestions(error: Throwable, viewModel: InstallerViewModel) {
         },
     )
 
-    if (visibleSuggestions.isNotEmpty()) {
+    if (visibleSuggestions.isNotEmpty() && LocalUseOneUiDialog.current) {
+        // The row's own padding lines it up with the text above.
+        Column(modifier = Modifier.padding(top = 8.dp)) {
+            visibleSuggestions.forEach { suggestion ->
+                OneUiSuggestionRow(
+                    title = stringResource(suggestion.labelRes),
+                    description = suggestion.descriptionRes?.let { stringResource(it) },
+                    onClick = suggestion.onClick,
+                )
+            }
+        }
+        if (showUninstallConfirmDialog) {
+            OneUiConfirmDialog(
+                title = stringResource(R.string.suggestion_uninstall_alert_dialog_confirm_action),
+                message = stringResource(
+                    if (confirmKeepData) {
+                        R.string.suggestion_uninstall_alert_dialog_confirm_uninstall_keep_data_message
+                    } else {
+                        R.string.suggestion_uninstall_alert_dialog_confirm_uninstall_no_data_message
+                    },
+                ),
+                confirmText = stringResource(R.string.uninstall),
+                onConfirm = {
+                    showUninstallConfirmDialog = false
+                    viewModel.dispatch(
+                        InstallerViewAction.UninstallAndRetryInstall(
+                            keepData = confirmKeepData,
+                            conflictingPackage = pendingConflictingPackage,
+                        ),
+                    )
+                },
+                onDismiss = { showUninstallConfirmDialog = false },
+            )
+        }
+    } else if (visibleSuggestions.isNotEmpty()) {
         FlowRow(
             modifier = Modifier.padding(top = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),

@@ -2,21 +2,25 @@
 // Copyright (C) 2026 InstallerX Revived contributors
 package com.rosan.installer.ui.family.oneui.installer
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
@@ -24,26 +28,23 @@ import androidx.compose.ui.unit.dp
 import com.rosan.installer.ui.theme.InstallerTheme
 
 /**
- * One UI linear progress bar: a 2 dp line on a pale track, as in Samsung's package installer.
- * Pass null [progress] for the indeterminate sweep.
+ * One UI linear progress bar, as in Samsung's package installer.
+ *
+ * Pass null [progress] for the indeterminate animation: four segments that chase each other across
+ * the track, with the timings of SESL's `sesl_progress_bar_indeterminate_xsmall`. A recording of the
+ * stock installer matches them to within one percent of the bar's width.
  */
 @Composable
 fun OneUiProgressBar(progress: (() -> Float)?, modifier: Modifier = Modifier) {
-    val isDark = InstallerTheme.isDark
-    val track = if (isDark) Color(0xFF3A3A3E) else Color(0xFFE9E9EC)
-    val indicator = Color(0xFF387AFF)
-
-    val sweep = if (progress == null) {
-        val transition = rememberInfiniteTransition(label = "oneUiProgress")
-        val value by transition.animateFloat(
-            initialValue = 0f,
-            targetValue = 1f,
-            animationSpec = infiniteRepeatable(tween(1600, easing = LinearEasing), RepeatMode.Restart),
-            label = "oneUiProgressSweep",
-        )
-        value
-    } else {
-        0f
+    val colors = oneUiDialogColors(InstallerTheme.isDark)
+    var elapsed by remember { mutableFloatStateOf(0f) }
+    if (progress == null) {
+        LaunchedEffect(Unit) {
+            val start = withFrameMillis { it }
+            while (true) {
+                withFrameMillis { elapsed = ((it - start) % OneUiProgressMotion.PERIOD_MS).toFloat() }
+            }
+        }
     }
 
     Canvas(
@@ -58,23 +59,39 @@ fun OneUiProgressBar(progress: (() -> Float)?, modifier: Modifier = Modifier) {
                 }
             },
     ) {
-        val y = size.height / 2
-        val stroke = size.height
-        drawLine(track, Offset(0f, y), Offset(size.width, y), strokeWidth = stroke, cap = StrokeCap.Round)
-        if (progress != null) {
-            val end = size.width * progress().coerceIn(0f, 1f)
-            if (end > 0f) {
-                drawLine(indicator, Offset(0f, y), Offset(end, y), strokeWidth = stroke, cap = StrokeCap.Round)
-            }
-        } else {
-            // A segment that grows while it travels across, then restarts.
-            val head = sweep * 1.35f * size.width
-            val length = size.width * (0.25f + 0.2f * sweep)
-            val start = (head - length).coerceIn(0f, size.width)
-            val end = head.coerceIn(0f, size.width)
-            if (end > start) {
-                drawLine(indicator, Offset(start, y), Offset(end, y), strokeWidth = stroke, cap = StrokeCap.Round)
+        val radius = CornerRadius(size.height / 2)
+        val track = Path().apply { addRoundRect(RoundRect(Rect(Offset.Zero, size), radius)) }
+        drawPath(track, colors.progressTrack)
+        clipPath(track) {
+            if (progress != null) {
+                val width = size.width * progress().coerceIn(0f, 1f)
+                if (width > 0f) drawRoundRect(OneUiDialogTokens.ProgressColor, size = Size(width, size.height), cornerRadius = radius)
+            } else {
+                OneUiProgressMotion.segments.forEach { segment ->
+                    val tail = segment.tailAt(elapsed) * size.width
+                    val head = segment.headAt(elapsed) * size.width
+                    if (head > 0f && tail < size.width) {
+                        drawRoundRect(
+                            color = OneUiDialogTokens.ProgressColor,
+                            topLeft = Offset(tail, 0f),
+                            size = Size(head - tail, size.height),
+                            cornerRadius = radius,
+                        )
+                    }
+                }
             }
         }
     }
+}
+
+/** The bar at the distances the stock installer keeps from the app row and the panel's bottom edge. */
+@Composable
+fun OneUiInstallProgress(progress: (() -> Float)? = null, belowText: Boolean = false) {
+    OneUiProgressBar(
+        progress = progress,
+        modifier = Modifier.padding(
+            top = if (belowText) 12.dp else OneUiDialogTokens.ProgressPaddingTop,
+            bottom = OneUiDialogTokens.ProgressPaddingBottom,
+        ),
+    )
 }

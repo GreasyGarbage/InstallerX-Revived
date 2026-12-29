@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -28,6 +29,7 @@ import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.contentColorFor
@@ -60,6 +62,10 @@ import com.rosan.installer.ui.family.md3.installer.dialog.DialogInnerParams
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogParams
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogParamsType
 import com.rosan.installer.ui.family.md3.installer.dialog.dialogButtons
+import com.rosan.installer.ui.family.oneui.installer.LocalUseOneUiDialog
+import com.rosan.installer.ui.family.oneui.installer.OneUiDialogList
+import com.rosan.installer.ui.family.oneui.installer.OneUiListRow
+import com.rosan.installer.ui.family.oneui.installer.OneUiMenuList
 import com.rosan.installer.ui.feature.installer.InstallerViewAction
 import com.rosan.installer.ui.feature.installer.InstallerViewModel
 import com.rosan.installer.ui.feature.installer.components.rememberInstallOptions
@@ -193,7 +199,7 @@ fun installExtendedMenuDialog(viewModel: InstallerViewModel): DialogParams {
         ) {
             Text(
                 text = stringResource(R.string.extended_menu),
-                style = MaterialTheme.typography.headlineMediumEmphasized,
+                style = if (LocalUseOneUiDialog.current) LocalTextStyle.current else MaterialTheme.typography.headlineMediumEmphasized,
             )
         },
         content = DialogInnerParams(DialogParamsType.InstallExtendedMenu.id) {
@@ -236,6 +242,20 @@ fun MenuItemWidget(
     defaultInstallerFromSettings: String?,
 ) {
     val haptic = LocalHapticFeedback.current
+
+    if (LocalUseOneUiDialog.current) {
+        OneUiMenuList(
+            entities = entities,
+            viewModel = viewmodel,
+            installFlags = installFlags,
+            installerMode = installerMode,
+            selectedInstallerPackageName = selectedInstallerPackageName,
+            managedPackages = managedPackages,
+            availableUsers = availableUsers,
+            defaultInstallerFromSettings = defaultInstallerFromSettings,
+        )
+        return
+    }
 
     // Define shapes for different positions
     val cornerRadius = 16.dp
@@ -598,6 +618,18 @@ fun installExtendedMenuSubMenuDialog(viewModel: InstallerViewModel): DialogParam
         content = DialogInnerParams(
             DialogParamsType.InstallExtendedSubMenu.id,
         ) {
+            if (LocalUseOneUiDialog.current) {
+                val context = LocalContext.current
+                OneUiDialogList {
+                    items(permissionList) { permission ->
+                        OneUiListRow(
+                            title = remember(permission) { context.getBestPermissionLabel(permission) },
+                            details = listOf(permissionDescription(permission, permissionChanges)),
+                        )
+                    }
+                }
+                return@DialogInnerParams
+            }
             LazyColumn(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier

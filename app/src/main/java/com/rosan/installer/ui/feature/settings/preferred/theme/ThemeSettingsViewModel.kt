@@ -87,6 +87,7 @@ class ThemeSettingsViewModel(
             predictiveBackAnimation = prefs.predictiveBackAnimation,
             predictiveBackExitDirection = prefs.predictiveBackExitDirection,
             installerDialogStyle = prefs.installerDialogStyle,
+            systemStyleNotificationIcon = prefs.systemStyleNotificationIcon,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -188,6 +189,10 @@ class ThemeSettingsViewModel(
                     StringSetting.InstallerDialogStyle,
                     action.style.value,
                 )
+            }
+
+            is ThemeSettingsAction.SetSystemStyleNotificationIcon -> viewModelScope.launch {
+                updateSetting(BooleanSetting.SystemStyleNotificationIcon, action.enabled)
             }
         }
     }

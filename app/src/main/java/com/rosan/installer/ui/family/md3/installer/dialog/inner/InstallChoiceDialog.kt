@@ -62,6 +62,10 @@ import com.rosan.installer.ui.family.md3.installer.dialog.DialogParams
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogParamsType
 import com.rosan.installer.ui.family.md3.installer.dialog.dialogButtons
 import com.rosan.installer.ui.family.md3.widget.card.AppInfoTipCard
+import com.rosan.installer.ui.family.oneui.installer.LocalUseOneUiDialog
+import com.rosan.installer.ui.family.oneui.installer.OneUiListRow
+import com.rosan.installer.ui.family.oneui.installer.OneUiPackageList
+import com.rosan.installer.ui.family.oneui.installer.OneUiSplitList
 import com.rosan.installer.ui.feature.installer.InstallerViewAction
 import com.rosan.installer.ui.feature.installer.InstallerViewModel
 import com.rosan.installer.ui.md3.widgets.setting.NavigationItemWidget
@@ -181,8 +185,17 @@ private fun ChoiceContent(
     totalModuleCount: Int,
     modifier: Modifier = Modifier,
 ) {
+    val choicePadding = PaddingValues(horizontal = if (LocalUseOneUiDialog.current) 0.dp else 16.dp, vertical = 8.dp)
     Column(modifier = modifier) {
         AnimatedVisibility(visible = errorMessage != null) {
+            if (LocalUseOneUiDialog.current) {
+                Text(
+                    text = errorMessage.orEmpty(),
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                )
+                return@AnimatedVisibility
+            }
             AppInfoTipCard(
                 text = errorMessage ?: "",
                 icon = null,
@@ -193,12 +206,11 @@ private fun ChoiceContent(
             val baseSelectableEntity = allSelectableEntities.firstOrNull { it.app is AppEntity.BaseEntity }
             val moduleSelectableEntity = allSelectableEntities.firstOrNull { it.app is AppEntity.ModuleEntity }
 
-            SegmentedColumn {
+            SegmentedColumn(contentPadding = choicePadding) {
                 baseSelectableEntity?.let { entity ->
                     item {
                         val baseEntityInfo = entity.app as AppEntity.BaseEntity
-                        NavigationItemWidget(
-                            iconPlaceholder = false,
+                        ChoiceRow(
                             title = baseEntityInfo.label ?: "N/A",
                             description = stringResource(R.string.installer_package_name, baseEntityInfo.packageName),
                             onClick = {
@@ -210,8 +222,7 @@ private fun ChoiceContent(
                 moduleSelectableEntity?.let { entity ->
                     item {
                         val moduleEntityInfo = entity.app as AppEntity.ModuleEntity
-                        NavigationItemWidget(
-                            iconPlaceholder = false,
+                        ChoiceRow(
                             title = moduleEntityInfo.name,
                             description = stringResource(R.string.installer_module_id, moduleEntityInfo.id),
                             onClick = {
@@ -225,12 +236,11 @@ private fun ChoiceContent(
             val moduleSelectableEntity = allSelectableEntities.firstOrNull { it.app is AppEntity.ModuleEntity }
             val baseSelectableEntity = allSelectableEntities.firstOrNull { it.app is AppEntity.BaseEntity }
 
-            SegmentedColumn {
+            SegmentedColumn(contentPadding = choicePadding) {
                 moduleSelectableEntity?.let { entity ->
                     item {
                         val moduleEntityInfo = entity.app as AppEntity.ModuleEntity
-                        NavigationItemWidget(
-                            iconPlaceholder = false,
+                        ChoiceRow(
                             title = stringResource(R.string.installer_choice_install_as_module),
                             description = stringResource(R.string.installer_module_id, moduleEntityInfo.id),
                             onClick = {
@@ -241,8 +251,7 @@ private fun ChoiceContent(
                 }
                 if (baseSelectableEntity != null) {
                     item {
-                        NavigationItemWidget(
-                            iconPlaceholder = false,
+                        ChoiceRow(
                             title = stringResource(R.string.installer_choice_install_as_app),
                             description = stringResource(R.string.installer_choice_install_as_app_desc),
                             onClick = {
@@ -274,6 +283,15 @@ private fun ChoiceContent(
 
             val listSize = resultsForList.size
             if (listSize == 0) return
+
+            if (LocalUseOneUiDialog.current) {
+                OneUiPackageList(
+                    packages = resultsForList,
+                    onTogglePackage = onTogglePackageSelection,
+                    onSelectVersion = { packageName, item -> onToggleSelection(packageName, item, false) },
+                )
+                return@Column
+            }
 
             LazyColumn(
                 modifier = Modifier.heightIn(max = 325.dp),
@@ -318,6 +336,14 @@ private fun ChoiceContent(
                 }
             }
 
+            if (LocalUseOneUiDialog.current) {
+                OneUiSplitList(
+                    groups = displayGroups,
+                    onToggle = { item -> onToggleSelection(item.app.packageName, item, true) },
+                )
+                return@Column
+            }
+
             LazyColumn(
                 modifier = Modifier.heightIn(max = 325.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -354,6 +380,15 @@ private fun ChoiceContent(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun ChoiceRow(title: String, description: String, onClick: () -> Unit) {
+    if (LocalUseOneUiDialog.current) {
+        OneUiListRow(title = title, details = listOf(description), onClick = onClick)
+    } else {
+        NavigationItemWidget(iconPlaceholder = false, title = title, description = description, onClick = onClick)
     }
 }
 

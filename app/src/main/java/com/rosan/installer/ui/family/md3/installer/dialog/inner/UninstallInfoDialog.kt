@@ -11,7 +11,6 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -33,7 +32,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rosan.installer.R
@@ -41,6 +39,11 @@ import com.rosan.installer.ui.core.icons.AppIcons
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogInnerParams
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogParams
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogParamsType
+import com.rosan.installer.ui.family.oneui.installer.LocalUseOneUiDialog
+import com.rosan.installer.ui.family.oneui.installer.oneUiAwareArrangement
+import com.rosan.installer.ui.family.oneui.installer.oneUiAwareHorizontalAlignment
+import com.rosan.installer.ui.family.oneui.installer.oneUiAwareSubtitleGap
+import com.rosan.installer.ui.family.oneui.installer.oneUiAwareTextAlign
 import com.rosan.installer.ui.feature.installer.InstallerStage
 import com.rosan.installer.ui.feature.installer.InstallerViewModel
 
@@ -90,7 +93,7 @@ fun uninstallInfoDialog(
         title = DialogInnerParams(DialogParamsType.InstallerUninstallInfo.id) {
             Row(
                 modifier = Modifier.animateContentSize(),
-                horizontalArrangement = Arrangement.Center,
+                horizontalArrangement = oneUiAwareArrangement(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
@@ -98,7 +101,7 @@ fun uninstallInfoDialog(
                     modifier = Modifier.basicMarquee(),
                 )
                 AnimatedVisibility(
-                    visible = showTitleExtra && stage == InstallerStage.UninstallReady,
+                    visible = !LocalUseOneUiDialog.current && showTitleExtra && stage == InstallerStage.UninstallReady,
                     enter = fadeIn() + slideInHorizontally { it },
                     exit = fadeOut() + slideOutHorizontally { it },
                 ) {
@@ -125,20 +128,20 @@ fun uninstallInfoDialog(
             }
         },
         subtitle = DialogInnerParams(DialogParamsType.InstallerUninstallInfo.id) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(horizontalAlignment = oneUiAwareHorizontalAlignment()) {
                 Text(
-                    stringResource(R.string.installer_package_name, appInfo.packageName),
-                    textAlign = TextAlign.Center,
+                    if (LocalUseOneUiDialog.current) appInfo.packageName else stringResource(R.string.installer_package_name, appInfo.packageName),
+                    textAlign = oneUiAwareTextAlign(),
                     modifier = Modifier.basicMarquee(),
                 )
-                Spacer(modifier = Modifier.size(8.dp))
+                Spacer(modifier = Modifier.size(oneUiAwareSubtitleGap()))
                 Text(
                     text = stringResource(
-                        R.string.installer_version,
+                        if (LocalUseOneUiDialog.current) R.string.installer_version2 else R.string.installer_version,
                         appInfo.versionName ?: "N/A",
                         appInfo.versionCode?.toString() ?: "N/A",
                     ),
-                    textAlign = TextAlign.Center,
+                    textAlign = oneUiAwareTextAlign(),
                     modifier = Modifier.basicMarquee(),
                 )
             }

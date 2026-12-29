@@ -4,15 +4,12 @@ package com.rosan.installer.ui.family.oneui.installer
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,6 +25,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.disabled
@@ -37,6 +35,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogButton
@@ -59,31 +58,67 @@ fun OneUiDialogButtonBar(buttons: List<DialogButton>, modifier: Modifier = Modif
     }
 }
 
+/**
+ * As the stock button bar does, each button takes the width of its label plus an equal share of
+ * the room that is left. When the labels don't fit side by side, the buttons are stacked with the
+ * primary action on top and without dividers.
+ */
 @Composable
 private fun OneUiDialogButtonRow(buttons: List<DialogButton>) {
     val colors = oneUiDialogColors(InstallerTheme.isDark)
     val textSize = if (buttons.size >= 3) OneUiDialogTokens.ButtonTextSizeThreeButtons else OneUiDialogTokens.ButtonTextSize
-    Row(
+    Layout(
         modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
-    ) {
-        buttons.forEachIndexed { index, button ->
-            if (index > 0) {
-                Box(
-                    modifier = Modifier
-                        .width(OneUiDialogTokens.ButtonDividerWidth)
-                        .height(OneUiDialogTokens.ButtonDividerHeight)
-                        .background(colors.divider),
-                )
+        contents = listOf(
+            {
+                buttons.forEach { button ->
+                    OneUiDialogTextButton(
+                        button = button,
+                        textColor = colors.button,
+                        pressedColor = colors.pressed,
+                        textSize = textSize,
+                    )
+                }
+            },
+            {
+                repeat(buttons.size - 1) {
+                    Box(
+                        modifier = Modifier
+                            .size(OneUiDialogTokens.ButtonDividerWidth, OneUiDialogTokens.ButtonDividerHeight)
+                            .background(colors.divider),
+                    )
+                }
+            },
+        ),
+    ) { (labels, separators), constraints ->
+        val dividers = separators.map { it.measure(Constraints()) }
+        val natural = labels.map { it.maxIntrinsicWidth(Constraints.Infinity) }
+        val spare = constraints.maxWidth - natural.sum() - dividers.sumOf { it.width }
+        if (spare < 0) {
+            val stacked = labels.asReversed().map { it.measure(Constraints.fixedWidth(constraints.maxWidth)) }
+            layout(constraints.maxWidth, stacked.sumOf { it.height }) {
+                var y = 0
+                stacked.forEach {
+                    it.placeRelative(0, y)
+                    y += it.height
+                }
             }
-            OneUiDialogTextButton(
-                button = button,
-                textColor = colors.title,
-                pressedColor = colors.pressed,
-                textSize = textSize,
-                modifier = Modifier.weight(button.weight),
-            )
+        } else {
+            val placeables = labels.mapIndexed { index, label ->
+                label.measure(Constraints.fixedWidth(natural[index] + spare / labels.size))
+            }
+            val height = placeables.maxOf { it.height }
+            layout(constraints.maxWidth, height) {
+                var x = 0
+                placeables.forEachIndexed { index, placeable ->
+                    placeable.placeRelative(x, (height - placeable.height) / 2)
+                    x += placeable.width
+                    dividers.getOrNull(index)?.let {
+                        it.placeRelative(x, (height - it.height) / 2)
+                        x += it.width
+                    }
+                }
+            }
         }
     }
 }

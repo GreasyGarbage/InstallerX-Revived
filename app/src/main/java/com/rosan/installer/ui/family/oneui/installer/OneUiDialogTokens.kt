@@ -36,6 +36,9 @@ internal object OneUiDialogTokens {
     val BottomInset = 8.dp
     val ContentPadding = 24.dp
     val TitlePaddingTop = 24.dp
+
+    // A title without an app row, at the same height as one with it.
+    val PlainTitlePaddingTop = 22.dp
     val LargeScreenWidth = 360.dp
     val LargeScreenThreshold = 600.dp
 
@@ -45,7 +48,7 @@ internal object OneUiDialogTokens {
 
     // App row under a question title, measured from the One UI package installer.
     val AppIconSize = 40.dp
-    val AppRowPaddingTop = 22.dp
+    val AppRowPaddingTop = 17.dp
     val AppNameTextSize = 16.sp
     val BadgeTextSize = 11.sp
     val BadgeCorner = 10.dp
@@ -54,15 +57,20 @@ internal object OneUiDialogTokens {
     val InfoIconSize = 20.dp
     val InfoTouchSize = 44.dp
     val InfoTouchInset = 12.dp
-    val TitleRowMinHeight = 44.dp
-    val IconSpacing = 15.dp
+    val TitleRowMinHeight = 56.dp
+    val IconSpacing = 12.dp
     val SectionSpacing = 16.dp
+
+    // Measured from the package installer: 28 dp from the app row to the buttons.
+    val ButtonBarPaddingTop = 28.dp
+    val ButtonBarPaddingTopAfterBody = 12.dp
 
     // Shared Material content already pads itself for a 16 dp dialog edge; this lines it up with 24 dp.
     val ContentExtraPadding = 8.dp
 
     val ButtonBarHeight = 48.dp
-    val ButtonBarPaddingBottom = 20.dp
+    val ButtonBarPaddingBottom = 16.dp
+    val NoButtonsPaddingBottom = 20.dp
     val ButtonInsetHorizontal = 4.dp
 
     // sesl_dialog_btn_default_ripple_shape_mask: the press highlight is a pill.
@@ -82,6 +90,23 @@ internal object OneUiDialogTokens {
 
     // Measured from the One UI package installer's progress bar.
     val ProgressHeight = 2.dp
+    val ProgressColor = Color(0xFF387AFF)
+
+    // From the app row to the bar and from the bar to the panel's edge, on top of the usual spacing.
+    val ProgressPaddingTop = 45.dp
+    val ProgressPaddingBottom = 33.dp
+
+    // sesl_select_dialog_*, sesl_list_subheader_* and sesl_popup_menu_*. The content slot adds 8 dp.
+    val ListRowPadding = 16.dp
+    val ListRowMinHeight = 48.dp
+    val ListPrimaryTextSize = 17.sp
+    val ListSecondaryTextSize = 13.sp
+    val ListSecondaryLineHeight = 18.sp
+    val ListMaxHeight = 400.dp
+    val ListPressCorner = 12.dp
+    val PopupTextSize = 16.sp
+    val CheckSize = 20.dp
+    val ControlNormal = Color(0xFFA3A3A7)
 
     // sesl_switch_track_* / sesl_switch_thumb_*
     val SwitchWidth = 32.dp
@@ -101,31 +126,44 @@ internal object OneUiDialogTokens {
 internal data class OneUiDialogColors(
     val background: Color,
     val title: Color,
+    val button: Color,
     val body: Color,
     val subtitle: Color,
     val divider: Color,
     val pressed: Color,
+    val listDivider: Color,
+    val popup: Color,
+    val progressTrack: Color,
     val dimAmount: Float,
 )
 
 internal fun oneUiDialogColors(isDark: Boolean): OneUiDialogColors = if (isDark) {
     OneUiDialogColors(
         background = Color(0xFF252528),
-        title = Color(0xFFFCFCFF),
+        // The stock title is a step dimmer than the buttons.
+        title = Color(0xFFE4E4E7),
+        button = Color(0xFFFCFCFF),
         body = Color(0xFFE9E9EC),
         subtitle = Color(0xFF99999E),
         divider = Color(0xFFA3A3A7).copy(alpha = OneUiDialogTokens.ButtonDividerAlpha),
         pressed = Color.White.copy(alpha = 0.10f),
+        listDivider = Color(0xFF3A3A3D),
+        popup = Color(0xFF2D2D30),
+        progressTrack = Color(0xFF4B4B4E),
         dimAmount = OneUiDialogTokens.DimAmountDark,
     )
 } else {
     OneUiDialogColors(
         background = Color(0xFFFCFCFF),
         title = Color(0xFF010102),
+        button = Color(0xFF010102),
         body = Color(0xFF252528),
         subtitle = Color(0xFF636368),
         divider = Color(0xFF848487).copy(alpha = OneUiDialogTokens.ButtonDividerAlpha),
         pressed = Color(0xFF010102).copy(alpha = 0.07f),
+        listDivider = Color(0xFFE4E4E7),
+        popup = Color(0xFFFCFCFF),
+        progressTrack = Color(0xFF17171A).copy(alpha = 0.10f),
         dimAmount = OneUiDialogTokens.DimAmountLight,
     )
 }

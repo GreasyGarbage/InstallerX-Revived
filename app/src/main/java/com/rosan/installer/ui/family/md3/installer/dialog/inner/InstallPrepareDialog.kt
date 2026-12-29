@@ -424,6 +424,10 @@ fun installPrepareDialog(viewModel: InstallerViewModel): DialogParams {
                         enter = fadeIn() + expandVertically(),
                         exit = fadeOut() + shrinkVertically(),
                     ) {
+                        if (LocalUseOneUiDialog.current) {
+                            Text(text = (primaryEntity as AppEntity.ModuleEntity).description)
+                            return@AnimatedVisibility
+                        }
                         Surface(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -611,7 +615,7 @@ fun installPrepareDialog(viewModel: InstallerViewModel): DialogParams {
  */
 @Composable
 private fun OneUiTemporarySettings(viewModel: InstallerViewModel, config: ConfigModel, settings: InstallerViewSettings) {
-    OneUiSettingsList(modifier = Modifier.padding(horizontal = 16.dp)) {
+    OneUiSettingsList {
         OneUiSwitchRow(
             label = stringResource(id = R.string.config_auto_delete),
             checked = config.autoDelete,

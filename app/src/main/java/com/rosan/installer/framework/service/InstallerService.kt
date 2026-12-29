@@ -23,6 +23,7 @@ import com.rosan.installer.data.session.repository.InstallerSessionRepositoryImp
 import com.rosan.installer.domain.session.model.ProgressEntity
 import com.rosan.installer.domain.session.repository.InstallerSessionRepository
 import com.rosan.installer.domain.settings.model.config.ToastMode
+import com.rosan.installer.domain.settings.provider.ThemeStateProvider
 import com.rosan.installer.util.toast
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -54,6 +55,7 @@ class InstallerService : Service() {
     }
 
     private val sessionManager: InstallerSessionManagerImpl by inject()
+    private val themeStateProvider: ThemeStateProvider by inject()
 
     // Lifecycle scope for the Service itself (not specific installers)
     private val serviceScope = CoroutineScope(Dispatchers.Main + Job())
@@ -221,8 +223,10 @@ class InstallerService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
+        val systemStyleIcon = themeStateProvider.themeStateFlow.value.systemStyleNotificationIcon
         val notification = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_notification_logo)
+            .setSmallIcon(if (systemStyleIcon) R.drawable.ic_notification_system else R.drawable.ic_notification_logo)
+            .setColor(if (systemStyleIcon) getColor(R.color.system_installer_icon) else NotificationCompat.COLOR_DEFAULT)
             .setContentTitle(getString(R.string.installer_running))
             .setContentText(getString(R.string.installer_notification_tap_to_disable))
             .setContentIntent(pendingSettings)

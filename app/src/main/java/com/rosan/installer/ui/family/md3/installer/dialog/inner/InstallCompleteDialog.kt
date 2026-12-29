@@ -36,6 +36,8 @@ import com.rosan.installer.ui.family.md3.installer.dialog.DialogInnerParams
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogParams
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogParamsType
 import com.rosan.installer.ui.family.md3.installer.dialog.dialogButtons
+import com.rosan.installer.ui.family.oneui.installer.LocalUseOneUiDialog
+import com.rosan.installer.ui.family.oneui.installer.OneUiResultList
 import com.rosan.installer.ui.feature.installer.InstallerViewAction
 import com.rosan.installer.ui.feature.installer.InstallerViewModel
 
@@ -65,6 +67,10 @@ fun installCompletedDialog(viewModel: InstallerViewModel, results: List<InstallR
             Text(stringResource(R.string.installer_completed_subtitle, successCount, failureCount))
         },
         content = DialogInnerParams(DialogParamsType.InstallerInstallCompleted.id) {
+            if (LocalUseOneUiDialog.current) {
+                OneUiResultList(results)
+                return@DialogInnerParams
+            }
             LazyColumn(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),

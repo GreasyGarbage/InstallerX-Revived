@@ -101,4 +101,5 @@ data class AppPreferences(
     val predictiveBackAnimation: PredictiveBackAnimation,
     val predictiveBackExitDirection: PredictiveBackExitDirection,
     val installerDialogStyle: InstallerDialogStyle = InstallerDialogStyle.FollowTheme,
+    val systemStyleNotificationIcon: Boolean = false,
 )

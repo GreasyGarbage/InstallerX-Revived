@@ -17,6 +17,7 @@ data class UserSettings(
     val preferSystemIcon: Boolean,
     val preferDynamicColor: Boolean,
     val miIslandOuterGlow: Boolean,
+    val systemStyleIcon: Boolean = false,
 )
 
 data class AnimationContext(val fakeItemProgress: Float)

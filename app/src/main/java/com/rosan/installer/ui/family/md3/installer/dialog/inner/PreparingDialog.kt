@@ -17,7 +17,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rosan.installer.R
@@ -27,6 +26,9 @@ import com.rosan.installer.ui.family.md3.installer.dialog.DialogInnerParams
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogParams
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogParamsType
 import com.rosan.installer.ui.family.md3.installer.dialog.dialogButtons
+import com.rosan.installer.ui.family.oneui.installer.LocalUseOneUiDialog
+import com.rosan.installer.ui.family.oneui.installer.OneUiProgressBar
+import com.rosan.installer.ui.family.oneui.installer.oneUiAwareTextAlign
 import com.rosan.installer.ui.feature.installer.InstallerStage
 import com.rosan.installer.ui.feature.installer.InstallerViewAction
 import com.rosan.installer.ui.feature.installer.InstallerViewModel
@@ -63,7 +65,7 @@ fun preparingDialog(viewModel: InstallerViewModel): DialogParams {
                 Text(
                     text = stringResource(R.string.installer_preparing_desc),
                     style = MaterialTheme.typography.bodyMedium,
-                    textAlign = TextAlign.Center,
+                    textAlign = oneUiAwareTextAlign(),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(bottom = 8.dp),
@@ -71,7 +73,14 @@ fun preparingDialog(viewModel: InstallerViewModel): DialogParams {
 
                 Spacer(modifier = Modifier.height(12.dp))
 
-                if (progress < 0f) {
+                if (LocalUseOneUiDialog.current) {
+                    val shownProgress by animateFloatAsState(
+                        targetValue = progress.coerceAtLeast(0f),
+                        animationSpec = ProgressIndicatorDefaults.ProgressAnimationSpec,
+                        label = "OneUiPreparingProgressAnimation",
+                    )
+                    OneUiProgressBar(progress = if (progress < 0f) null else ({ shownProgress }))
+                } else if (progress < 0f) {
                     // Indeterminate progress
                     LinearWavyProgressIndicator(
                         modifier = Modifier.fillMaxWidth(),

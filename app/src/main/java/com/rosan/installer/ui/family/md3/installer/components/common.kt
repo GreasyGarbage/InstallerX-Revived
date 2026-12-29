@@ -49,6 +49,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.rosan.installer.core.env.AppConfig
 import com.rosan.installer.ui.core.icons.AppIcons
+import com.rosan.installer.ui.family.oneui.installer.LocalUseOneUiDialog
+import com.rosan.installer.ui.family.oneui.installer.OneUiErrorText
 import com.rosan.installer.util.help
 
 val permissionIcon: @Composable () -> Unit = {
@@ -84,6 +86,15 @@ val workingIcon: @Composable () -> Unit = {
  */
 @Composable
 fun ErrorTextBlock(error: Throwable, modifier: Modifier = Modifier, suggestions: @Composable () -> Unit = {}) {
+    if (LocalUseOneUiDialog.current) {
+        OneUiErrorText(
+            message = error.help(),
+            details = error.detailText(),
+            modifier = modifier,
+            suggestions = suggestions,
+        )
+        return
+    }
     var expanded by remember { mutableStateOf(false) }
     val rotation by animateFloatAsState(targetValue = if (expanded) -180f else 0f, label = "errorRotation")
 
@@ -123,11 +134,7 @@ fun ErrorTextBlock(error: Throwable, modifier: Modifier = Modifier, suggestions:
                     enter = fadeIn() + expandVertically(expandFrom = Alignment.Top),
                     exit = fadeOut() + shrinkVertically(shrinkTowards = Alignment.Top),
                 ) {
-                    val textToShow = if (AppConfig.isDebug) {
-                        error.stackTraceToString()
-                    } else {
-                        error.message ?: "An unknown error occurred."
-                    }.trim()
+                    val textToShow = error.detailText()
                     Column {
                         Spacer(modifier = Modifier.height(8.dp))
                         val textState = remember(textToShow) { TextFieldState(textToShow) }
@@ -151,6 +158,12 @@ fun ErrorTextBlock(error: Throwable, modifier: Modifier = Modifier, suggestions:
     }
 }
 
+private fun Throwable.detailText(): String = if (AppConfig.isDebug) {
+    stackTraceToString()
+} else {
+    message ?: "An unknown error occurred."
+}.trim()
+
 /**
  * A composable that displays a list of warnings in a styled block.
  * The style is similar to ErrorTextBlock but without title or icons.
@@ -160,6 +173,14 @@ fun ErrorTextBlock(error: Throwable, modifier: Modifier = Modifier, suggestions:
  */
 @Composable
 fun WarningTextBlock(warnings: List<Pair<String, Color>>, modifier: Modifier = Modifier) {
+    if (LocalUseOneUiDialog.current) {
+        Column(modifier = modifier.fillMaxWidth()) {
+            warnings.forEach { (text, color) ->
+                Text(text = text, color = if (color == Color.Unspecified) LocalContentColor.current else color)
+            }
+        }
+        return
+    }
     // Only display the block if there are warnings to show.
     if (warnings.isNotEmpty()) {
         Column(

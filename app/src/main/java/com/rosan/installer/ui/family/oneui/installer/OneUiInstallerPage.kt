@@ -13,9 +13,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.rosan.installer.R
 import com.rosan.installer.domain.session.repository.InstallerSessionRepository
 import com.rosan.installer.ui.family.md3.installer.dialog.dialogGenerateParams
 import com.rosan.installer.ui.family.md3.installer.dialog.dialogInnerWidget
@@ -98,54 +96,62 @@ fun OneUiInstallerPage(session: InstallerSessionRepository, viewModel: Installer
                     )
                 }
             } else if (stage !is InstallerStage.Ready) {
-                val params = dialogGenerateParams(viewModel)
-                val isPrepare = stage is InstallerStage.InstallPrepare
-                val headerTitle = when (stage) {
-                    is InstallerStage.InstallPrepare -> header.prepareTitle
-                    is InstallerStage.Installing -> stringResource(R.string.installer_installing)
-                    is InstallerStage.InstallSuccess -> stringResource(R.string.installer_install_success)
-                    is InstallerStage.InstallFailed -> stringResource(R.string.installer_install_failed)
-                    else -> null
-                }
-                val notices = header.notices
-
-                OneUiDialog(
-                    isDark = isDark,
-                    onDismissRequest = {
-                        val currentUiState = viewModel.uiState.value
-                        val currentStage = currentUiState.stage
-
-                        if (currentUiState.isDismissible) {
-                            if (currentStage is InstallerStage.InstallConfirm) {
-                                viewModel.dispatch(InstallerViewAction.ApproveSession(currentStage.sessionId, false))
-                                return@OneUiDialog
-                            }
-
-                            if (currentUiState.viewSettings.disableNotificationOnDismiss) {
-                                viewModel.dispatch(InstallerViewAction.Close)
-                            } else {
-                                viewModel.dispatch(InstallerViewAction.Background)
-                            }
-                        }
-                    },
-                    headerTitle = headerTitle,
-                    onInfoClick = if (isPrepare) header.infoAction else null,
-                    notices = if (isPrepare) notices else emptyList(),
-                    icon = dialogInnerWidget(params.icon),
-                    title = dialogInnerWidget(params.title),
-                    subtitle = dialogInnerWidget(params.subtitle),
-                    text = dialogInnerWidget(params.text),
-                    contentSlot = dialogInnerWidget(params.content),
-                    buttons = dialogInnerWidget(params.buttons),
-                )
+                OneUiStageDialog(viewModel, header)
             }
         }
     }
 }
 
+/** The dialog for every stage but the module log. */
+@Composable
+internal fun OneUiStageDialog(viewModel: InstallerViewModel, header: OneUiHeaderState) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val stage = uiState.stage
+    val params = dialogGenerateParams(viewModel)
+    val look = oneUiStageLook(stage, header, params)
+
+    OneUiDialog(
+        isDark = InstallerTheme.isDark,
+        onDismissRequest = {
+            val currentUiState = viewModel.uiState.value
+            val currentStage = currentUiState.stage
+
+            if (currentUiState.isDismissible) {
+                if (currentStage is InstallerStage.InstallConfirm) {
+                    viewModel.dispatch(InstallerViewAction.ApproveSession(currentStage.sessionId, false))
+                    return@OneUiDialog
+                }
+
+                if (currentUiState.viewSettings.disableNotificationOnDismiss) {
+                    viewModel.dispatch(InstallerViewAction.Close)
+                } else {
+                    viewModel.dispatch(InstallerViewAction.Background)
+                }
+            }
+        },
+        headerTitle = look.title,
+        onInfoClick = if (look.hasOptions) header.infoAction else null,
+        notices = if (stage is InstallerStage.InstallPrepare) header.notices else emptyList(),
+        icon = if (look.title != null) dialogInnerWidget(params.icon) else null,
+        title = dialogInnerWidget(params.title),
+        subtitle = if (look.nameOnly) null else dialogInnerWidget(params.subtitle),
+        text = when (look.body) {
+            OneUiStageBody.Default -> dialogInnerWidget(params.text)
+            OneUiStageBody.None -> null
+            OneUiStageBody.Progress -> ({ OneUiInstallProgress(belowText = true) })
+        },
+        contentSlot = dialogInnerWidget(params.content),
+        buttons = if (look.hidesButtons || (look.hidesBackgroundButton && uiState.isDismissible)) {
+            null
+        } else {
+            dialogInnerWidget(params.buttons)
+        },
+    )
+}
+
 /** Material 3 theme for shared dialog widgets, using Samsung's system font. */
 @Composable
-private fun OneUiMaterialTheme(colorScheme: ColorScheme, content: @Composable () -> Unit) {
+internal fun OneUiMaterialTheme(colorScheme: ColorScheme, content: @Composable () -> Unit) {
     Material3InstallerTheme(colorScheme = colorScheme) {
         val baseTypography = MaterialTheme.typography
         val typography = remember(baseTypography) { baseTypography.withFontFamily(OneUiFont.family) }

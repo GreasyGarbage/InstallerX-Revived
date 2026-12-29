@@ -70,6 +70,8 @@ import com.rosan.installer.ui.family.md3.installer.dialog.DialogInnerParams
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogParams
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogParamsType
 import com.rosan.installer.ui.family.oneui.installer.LocalUseOneUiDialog
+import com.rosan.installer.ui.family.oneui.installer.OneUiCompareText
+import com.rosan.installer.ui.family.oneui.installer.OneUiVersionCompare
 import com.rosan.installer.ui.family.oneui.installer.oneUiAwareArrangement
 import com.rosan.installer.ui.family.oneui.installer.oneUiAwareHorizontalAlignment
 import com.rosan.installer.ui.family.oneui.installer.oneUiAwareSubtitleGap
@@ -265,6 +267,7 @@ fun installInfoDialog(viewModel: InstallerViewModel, onTitleExtraClick: () -> Un
                 )
 
                 // --- Version Info Display ---
+                val versionTextRes = if (LocalUseOneUiDialog.current) R.string.installer_version2 else R.string.installer_version
                 when (entityToInstall) {
                     is AppEntity.BaseEntity -> {
                         if (preInstallAppInfo == null) {
@@ -272,7 +275,7 @@ fun installInfoDialog(viewModel: InstallerViewModel, onTitleExtraClick: () -> Un
                             // 首次安装或无法获取旧信息: 只显示新版本，不带前缀
                             Text(
                                 text = stringResource(
-                                    R.string.installer_version, // Use base version string
+                                    versionTextRes,
                                     entityToInstall.versionName,
                                     entityToInstall.versionCode,
                                 ),
@@ -289,7 +292,7 @@ fun installInfoDialog(viewModel: InstallerViewModel, onTitleExtraClick: () -> Un
                             Spacer(modifier = Modifier.size(oneUiAwareSubtitleGap()))
                             Text(
                                 text = stringResource(
-                                    R.string.installer_version,
+                                    versionTextRes,
                                     entityToInstall.versionName,
                                     entityToInstall.versionCode,
                                 ),
@@ -356,7 +359,7 @@ fun installInfoDialog(viewModel: InstallerViewModel, onTitleExtraClick: () -> Un
                             Spacer(modifier = Modifier.size(oneUiAwareSubtitleGap()))
                             Text(
                                 text = stringResource(
-                                    R.string.installer_version,
+                                    versionTextRes,
                                     entityToInstall.version,
                                     entityToInstall.versionCode,
                                 ),
@@ -371,7 +374,7 @@ fun installInfoDialog(viewModel: InstallerViewModel, onTitleExtraClick: () -> Un
                             Spacer(modifier = Modifier.size(oneUiAwareSubtitleGap()))
                             Text(
                                 text = stringResource(
-                                    R.string.installer_version,
+                                    versionTextRes,
                                     entityToInstall.version,
                                     entityToInstall.versionCode,
                                 ),
@@ -446,7 +449,7 @@ fun installInfoDialog(viewModel: InstallerViewModel, onTitleExtraClick: () -> Un
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(top = 8.dp)
+                                    .padding(top = oneUiAwareSubtitleGap())
                                     .clickable(
                                         interactionSource = remember { MutableInteractionSource() },
                                         indication = null,
@@ -470,10 +473,7 @@ fun installInfoDialog(viewModel: InstallerViewModel, onTitleExtraClick: () -> Un
                                         // compact single-line: 使用已有的短标签资源
                                         Row(
                                             verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(
-                                                16.dp,
-                                                Alignment.CenterHorizontally,
-                                            ),
+                                            horizontalArrangement = Arrangement.spacedBy(16.dp, oneUiAwareHorizontalAlignment()),
                                             modifier = Modifier.fillMaxWidth(),
                                         ) {
                                             entityToInstall.minSdk?.let { newMinSdk ->
@@ -578,6 +578,15 @@ fun installInfoDialog(viewModel: InstallerViewModel, onTitleExtraClick: () -> Un
 
 @Composable
 private fun ModuleVersionCompareMultiLine(installedModuleInfo: InstalledModuleInfo, entityToInstall: AppEntity.ModuleEntity) {
+    if (LocalUseOneUiDialog.current) {
+        OneUiVersionCompare(
+            old = stringResource(R.string.installer_version2, installedModuleInfo.version.orEmpty(), installedModuleInfo.versionCode?.toString().orEmpty()),
+            new = stringResource(R.string.installer_version2, entityToInstall.version, entityToInstall.versionCode),
+            order = (installedModuleInfo.versionCode ?: entityToInstall.versionCode).compareTo(entityToInstall.versionCode),
+            singleLine = false,
+        )
+        return
+    }
     val isDowngrade = installedModuleInfo.versionCode?.let { it > entityToInstall.versionCode } == true
     val isOverwrite = installedModuleInfo.versionCode == entityToInstall.versionCode
     val statusColor = if (isDowngrade) {
@@ -639,6 +648,15 @@ private fun ModuleVersionCompareMultiLine(installedModuleInfo: InstalledModuleIn
 
 @Composable
 private fun ModuleVersionCompareSingleLine(installedModuleInfo: InstalledModuleInfo, entityToInstall: AppEntity.ModuleEntity) {
+    if (LocalUseOneUiDialog.current) {
+        OneUiVersionCompare(
+            old = stringResource(R.string.installer_version2, installedModuleInfo.version.orEmpty(), installedModuleInfo.versionCode?.toString().orEmpty()),
+            new = stringResource(R.string.installer_version2, entityToInstall.version, entityToInstall.versionCode),
+            order = (installedModuleInfo.versionCode ?: entityToInstall.versionCode).compareTo(entityToInstall.versionCode),
+            singleLine = true,
+        )
+        return
+    }
     val isDowngrade = installedModuleInfo.versionCode?.let { it > entityToInstall.versionCode } == true
     val color = if (isDowngrade) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
     val oldVersionText = stringResource(
@@ -677,6 +695,15 @@ private fun ModuleVersionCompareSingleLine(installedModuleInfo: InstalledModuleI
  */
 @Composable
 private fun VersionCompareMultiLine(preInstallAppInfo: InstalledAppInfo, entityToInstall: AppEntity.BaseEntity) {
+    if (LocalUseOneUiDialog.current) {
+        OneUiVersionCompare(
+            old = preInstallAppInfo.shortVersion(),
+            new = stringResource(R.string.installer_version2, entityToInstall.versionName, entityToInstall.versionCode),
+            order = preInstallAppInfo.versionCode.compareTo(entityToInstall.versionCode),
+            singleLine = false,
+        )
+        return
+    }
     // 1. Determine the installation status (downgrade or upgrade/equal)
     val isDowngrade = preInstallAppInfo.versionCode > entityToInstall.versionCode
     val isOverwrite = preInstallAppInfo.versionCode == entityToInstall.versionCode
@@ -758,6 +785,15 @@ private fun VersionCompareMultiLine(preInstallAppInfo: InstalledAppInfo, entityT
  */
 @Composable
 private fun VersionCompareSingleLine(preInstallAppInfo: InstalledAppInfo, entityToInstall: AppEntity.BaseEntity) {
+    if (LocalUseOneUiDialog.current) {
+        OneUiVersionCompare(
+            old = preInstallAppInfo.shortVersion(),
+            new = stringResource(R.string.installer_version2, entityToInstall.versionName, entityToInstall.versionCode),
+            order = preInstallAppInfo.versionCode.compareTo(entityToInstall.versionCode),
+            singleLine = true,
+        )
+        return
+    }
     val isDowngrade = preInstallAppInfo.versionCode > entityToInstall.versionCode
     val color = if (isDowngrade) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
     val oldVersionNameContent = when {
@@ -793,6 +829,16 @@ private fun VersionCompareSingleLine(preInstallAppInfo: InstalledAppInfo, entity
 }
 
 @Composable
+private fun InstalledAppInfo.shortVersion(): String {
+    val name = when {
+        isArchived -> stringResource(R.string.old_version_archived)
+        isUninstalled -> stringResource(R.string.old_version_uninstalled)
+        else -> versionName
+    }
+    return stringResource(R.string.installer_version2, name, versionCode)
+}
+
+@Composable
 private fun SdkInfoCompact(
     @StringRes shortLabelResId: Int,
     newSdk: String,
@@ -807,6 +853,21 @@ private fun SdkInfoCompact(
 
     val showComparison = oldSdkInt != null && newSdkInt != null &&
         (!hideIdenticalComparison || newSdkInt != oldSdkInt)
+
+    if (LocalUseOneUiDialog.current) {
+        OneUiCompareText(
+            label = stringResource(shortLabelResId, ""),
+            old = when {
+                !showComparison -> null
+                isArchived -> stringResource(R.string.old_version_archived)
+                isUninstalled -> stringResource(R.string.old_version_uninstalled)
+                else -> oldSdk
+            },
+            new = newSdk,
+            isWarning = (showComparison && newSdkInt < oldSdkInt) || (type == "min" && newSdkInt != null && newSdkInt > Build.VERSION.SDK_INT),
+        )
+        return
+    }
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -874,6 +935,21 @@ private fun SdkInfoExpanded(
     val showComparison = oldSdkInt != null && newSdkInt != null &&
         (!hideIdenticalComparison || newSdkInt != oldSdkInt)
 
+    if (LocalUseOneUiDialog.current) {
+        OneUiCompareText(
+            label = stringResource(labelPrefixResId),
+            old = when {
+                !showComparison -> null
+                isArchived -> stringResource(R.string.old_version_archived)
+                isUninstalled -> stringResource(R.string.old_version_uninstalled)
+                else -> oldSdk.withAndroidVersion()
+            },
+            new = newSdk.withAndroidVersion(),
+            isWarning = (showComparison && newSdkInt < oldSdkInt) || (type == "min" && newSdkInt != null && newSdkInt > Build.VERSION.SDK_INT),
+        )
+        return
+    }
+
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
@@ -930,6 +1006,8 @@ private fun SdkInfoExpanded(
         }
     }
 }
+
+private fun String.withAndroidVersion(): String = "$this (Android ${toAndroidVersionName()})"
 
 @Composable
 private fun SdkValueWithIcon(sdk: String, color: Color) {
@@ -988,6 +1066,22 @@ private fun SizeInfoDisplay(oldSize: Long, newSize: Long, hideIdenticalCompariso
             },
             label = "SizeDisplayAnimation",
         ) { isDiffMode ->
+            if (LocalUseOneUiDialog.current) {
+                val diff = newSize - oldSize
+                val sign = if (diff > 0) {
+                    "+"
+                } else if (diff < 0) {
+                    "-"
+                } else {
+                    ""
+                }
+                OneUiCompareText(
+                    label = stringResource(R.string.installer_package_size_label),
+                    old = if (showComparison && !isDiffMode) oldSize.formatSize() else null,
+                    new = if (isDiffMode) sign + abs(diff).formatSize() else newSize.formatSize(),
+                )
+                return@AnimatedContent
+            }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = oneUiAwareArrangement(),

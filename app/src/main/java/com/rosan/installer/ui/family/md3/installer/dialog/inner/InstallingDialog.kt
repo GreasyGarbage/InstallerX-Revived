@@ -16,7 +16,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rosan.installer.R
@@ -27,7 +26,8 @@ import com.rosan.installer.ui.family.md3.installer.dialog.DialogParams
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogParamsType
 import com.rosan.installer.ui.family.md3.installer.dialog.dialogButtons
 import com.rosan.installer.ui.family.oneui.installer.LocalUseOneUiDialog
-import com.rosan.installer.ui.family.oneui.installer.OneUiProgressBar
+import com.rosan.installer.ui.family.oneui.installer.OneUiInstallProgress
+import com.rosan.installer.ui.family.oneui.installer.oneUiAwareTextAlign
 import com.rosan.installer.ui.feature.installer.InstallerStage
 import com.rosan.installer.ui.feature.installer.InstallerViewAction
 import com.rosan.installer.ui.feature.installer.InstallerViewModel
@@ -72,7 +72,7 @@ fun installingDialog(viewModel: InstallerViewModel): DialogParams {
                     Text(
                         text = statusText,
                         style = MaterialTheme.typography.bodyMedium,
-                        textAlign = TextAlign.Center,
+                        textAlign = oneUiAwareTextAlign(),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(bottom = 8.dp),
@@ -86,15 +86,16 @@ fun installingDialog(viewModel: InstallerViewModel): DialogParams {
                     }
                 }
                 if (LocalUseOneUiDialog.current) {
-                    // One UI: thin bar, no status line for a single install (the title says it).
+                    // The stock bar never fills up for a single app; only a batch shows how far it is.
                     val animatedProgress by animateFloatAsState(
                         targetValue = determinateProgress ?: 0f,
                         animationSpec = ProgressIndicatorDefaults.ProgressAnimationSpec,
                         label = "OneUiProgressBarAnimation",
                     )
-                    OneUiProgressBar(
-                        progress = if (determinateProgress != null) ({ animatedProgress }) else null,
-                        modifier = Modifier.padding(top = 20.dp, bottom = 8.dp),
+                    val isBatch = installingStage != null && installingStage.total > 1
+                    OneUiInstallProgress(
+                        progress = if (isBatch && determinateProgress != null) ({ animatedProgress }) else null,
+                        belowText = isBatch,
                     )
                 } else if (determinateProgress != null) {
                     val animatedProgress by animateFloatAsState(

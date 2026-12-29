@@ -73,6 +73,7 @@ class SessionNotifierImpl(
         val miIslandOuterGlow: Boolean,
         val showMiIslandBlockingInterval: Int,
         val preferSystemIcon: Boolean,
+        val systemStyleIcon: Boolean,
         val preferDynamicColor: Boolean,
     )
 
@@ -146,6 +147,7 @@ class SessionNotifierImpl(
                 miIslandOuterGlow = appSettingsRepo.getBoolean(BooleanSetting.ShowMiIslandOuterGlow, true).first(),
                 showMiIslandBlockingInterval = appSettingsRepo.getInt(IntSetting.ShowMiIslandBlockingInterval, 100).first(),
                 preferSystemIcon = appSettingsRepo.getBoolean(BooleanSetting.PreferSystemIconForInstall, false).first(),
+                systemStyleIcon = appSettingsRepo.getBoolean(BooleanSetting.SystemStyleNotificationIcon, false).first(),
                 preferDynamicColor = appSettingsRepo.getBoolean(BooleanSetting.LiveActivityDynColorFollowPkgIcon, false).first(),
             )
 
@@ -206,6 +208,7 @@ class SessionNotifierImpl(
                             settings = UserSettings(
                                 showDialog = settings.showDialog,
                                 preferSystemIcon = settings.preferSystemIcon,
+                                systemStyleIcon = settings.systemStyleIcon,
                                 preferDynamicColor = settings.preferDynamicColor,
                                 miIslandOuterGlow = settings.miIslandOuterGlow,
                             ),

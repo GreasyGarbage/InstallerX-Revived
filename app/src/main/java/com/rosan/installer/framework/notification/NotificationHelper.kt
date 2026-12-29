@@ -6,6 +6,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.graphics.Bitmap
 import androidx.annotation.DrawableRes
+import androidx.core.app.NotificationCompat
 import com.rosan.installer.R
 import com.rosan.installer.data.session.handler.BroadcastHandler
 import com.rosan.installer.domain.engine.model.packageinfo.AppEntity
@@ -29,6 +30,13 @@ class NotificationHelper(
         LOGO(R.drawable.ic_notification_logo),
         Working(R.drawable.round_hourglass_empty_24),
         Pausing(R.drawable.round_hourglass_disabled_24),
+        SystemStyle(R.drawable.ic_notification_system),
+    }
+
+    /** Makes a notification look like it came from the system's own installer, when the setting is on. */
+    fun applySystemStyle(builder: NotificationCompat.Builder, enabled: Boolean): NotificationCompat.Builder {
+        if (enabled) builder.setSmallIcon(Icon.SystemStyle.resId).setColor(context.getColor(R.color.system_installer_icon))
+        return builder
     }
 
     val openIntent: PendingIntent = BroadcastHandler.openIntent(context, session)

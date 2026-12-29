@@ -225,6 +225,18 @@ fun ThemeSettingsPage(viewModel: ThemeSettingsViewModel = koinViewModel()) {
                             },
                         )
                     }
+                    // Option 5: Notifications that blend in with the system's
+                    item {
+                        SwitchWidget(
+                            iconPlaceholder = false,
+                            title = stringResource(R.string.theme_settings_system_notification_icon),
+                            description = stringResource(R.string.theme_settings_system_notification_icon_desc),
+                            checked = uiState.systemStyleNotificationIcon,
+                            onCheckedChange = {
+                                viewModel.dispatch(ThemeSettingsAction.SetSystemStyleNotificationIcon(it))
+                            },
+                        )
+                    }
                 }
             }
 

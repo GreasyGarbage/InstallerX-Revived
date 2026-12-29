@@ -34,4 +34,5 @@ data class ThemeSettingsState(
     val predictiveBackAnimation: PredictiveBackAnimation = PredictiveBackAnimation.None,
     val predictiveBackExitDirection: PredictiveBackExitDirection = PredictiveBackExitDirection.FOLLOW_GESTURE,
     val installerDialogStyle: InstallerDialogStyle = InstallerDialogStyle.FollowTheme,
+    val systemStyleNotificationIcon: Boolean = false,
 )

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -27,6 +28,10 @@ import com.rosan.installer.ui.family.md3.installer.dialog.DialogInnerParams
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogParams
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogParamsType
 import com.rosan.installer.ui.family.md3.installer.dialog.dialogButtons
+import com.rosan.installer.ui.family.oneui.installer.LocalOneUiHeader
+import com.rosan.installer.ui.family.oneui.installer.LocalUseOneUiDialog
+import com.rosan.installer.ui.family.oneui.installer.OneUiSettingsList
+import com.rosan.installer.ui.family.oneui.installer.OneUiSwitchRow
 import com.rosan.installer.ui.feature.installer.InstallerViewAction
 import com.rosan.installer.ui.feature.installer.InstallerViewModel
 import com.rosan.installer.ui.md3.widgets.chip.Chip
@@ -55,6 +60,11 @@ fun uninstallReadyDialog(viewModel: InstallerViewModel): DialogParams {
     val deleteAllUsers = uninstallFlags.hasFlag(UninstallFlags.DELETE_ALL_USERS)
     val deleteSystemApp = uninstallFlags.hasFlag(UninstallFlags.DELETE_SYSTEM_APP)
 
+    // The One UI dialog has the options button in its title row.
+    val oneUiHeader = LocalOneUiHeader.current
+    val toggleOptions = remember { { showChips = !showChips } }
+    SideEffect { oneUiHeader?.infoAction = if (isArchived) null else toggleOptions }
+
     // Override the 'text' and 'buttons' sections of the base parameters.
     return baseParams.copy(
         text = DialogInnerParams(DialogParamsType.InstallerUninstallReady.id) {
@@ -69,6 +79,12 @@ fun uninstallReadyDialog(viewModel: InstallerViewModel): DialogParams {
                 enter = fadeIn() + expandVertically(), // Fade in + expand
                 exit = fadeOut() + shrinkVertically(), // Fade out + shrink
             ) {
+                if (LocalUseOneUiDialog.current) {
+                    OneUiUninstallOptions(uninstallFlags) { flag, enable ->
+                        viewModel.dispatch(InstallerViewAction.ToggleUninstallFlag(flag = flag, enable = enable))
+                    }
+                    return@AnimatedVisibility
+                }
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
@@ -130,4 +146,22 @@ fun uninstallReadyDialog(viewModel: InstallerViewModel): DialogParams {
             )
         },
     )
+}
+
+@Composable
+private fun OneUiUninstallOptions(flags: Int, onToggle: (flag: Int, enable: Boolean) -> Unit) {
+    OneUiSettingsList {
+        listOf(
+            Triple(UninstallFlags.DELETE_KEEP_DATA, R.string.uninstall_keep_data, R.string.uninstall_keep_data_desc),
+            Triple(UninstallFlags.DELETE_ALL_USERS, R.string.uninstall_all_users, R.string.uninstall_all_users_desc),
+            Triple(UninstallFlags.DELETE_SYSTEM_APP, R.string.uninstall_delete_system_app, R.string.uninstall_delete_system_app_desc),
+        ).forEach { (flag, label, description) ->
+            OneUiSwitchRow(
+                label = stringResource(label),
+                description = stringResource(description),
+                checked = flags.hasFlag(flag),
+                onCheckedChange = { onToggle(flag, it) },
+            )
+        }
+    }
 }

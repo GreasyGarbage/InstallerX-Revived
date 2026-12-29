@@ -11,4 +11,5 @@
     <color name="light_primary_container">#FFCBEEA5</color>
     <color name="light_error">#FFB3261E</color>
 
+    <color name="system_installer_icon">#12A396</color>
 </resources>

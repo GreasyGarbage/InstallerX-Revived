@@ -14,7 +14,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rosan.installer.R
@@ -24,6 +23,9 @@ import com.rosan.installer.ui.family.md3.installer.dialog.DialogInnerParams
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogParams
 import com.rosan.installer.ui.family.md3.installer.dialog.DialogParamsType
 import com.rosan.installer.ui.family.md3.installer.dialog.dialogButtons
+import com.rosan.installer.ui.family.oneui.installer.LocalUseOneUiDialog
+import com.rosan.installer.ui.family.oneui.installer.OneUiProgressBar
+import com.rosan.installer.ui.family.oneui.installer.oneUiAwareTextAlign
 import com.rosan.installer.ui.feature.installer.InstallerViewAction
 import com.rosan.installer.ui.feature.installer.InstallerViewModel
 import com.rosan.installer.ui.feature.installer.rememberUnknownSourcePermissionActionVisible
@@ -57,7 +59,7 @@ fun installWaitingUnknownSourceDialog(viewModel: InstallerViewModel): DialogPara
                 Text(
                     text = description,
                     style = MaterialTheme.typography.bodyMedium,
-                    textAlign = TextAlign.Center,
+                    textAlign = oneUiAwareTextAlign(),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(bottom = 8.dp),
@@ -65,10 +67,14 @@ fun installWaitingUnknownSourceDialog(viewModel: InstallerViewModel): DialogPara
 
                 Spacer(modifier = Modifier.height(12.dp))
 
-                LinearWavyProgressIndicator(
-                    modifier = Modifier.fillMaxWidth(),
-                    amplitude = 0f,
-                )
+                if (LocalUseOneUiDialog.current) {
+                    OneUiProgressBar(progress = null)
+                } else {
+                    LinearWavyProgressIndicator(
+                        modifier = Modifier.fillMaxWidth(),
+                        amplitude = 0f,
+                    )
+                }
             }
         },
         buttons = dialogButtons(

@@ -30,6 +30,7 @@ class LegacyNotificationBuilder(
         }
 
         val builder = createBaseBuilder(progress, payload.state.background, payload.settings.showDialog)
+        helper.applySystemStyle(builder, payload.settings.systemStyleIcon)
         val preferSystemIcon = payload.settings.preferSystemIcon
 
         return when (progress) {

@@ -25,4 +25,5 @@ data class ThemeState(
     val predictiveBackAnimation: PredictiveBackAnimation = PredictiveBackAnimation.MIUIX,
     val predictiveBackExitDirection: PredictiveBackExitDirection = PredictiveBackExitDirection.ALWAYS_RIGHT,
     val installerDialogStyle: InstallerDialogStyle = InstallerDialogStyle.FollowTheme,
+    val systemStyleNotificationIcon: Boolean = false,
 )
