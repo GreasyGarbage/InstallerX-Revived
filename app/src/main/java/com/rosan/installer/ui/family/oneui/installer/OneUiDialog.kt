@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -292,7 +293,7 @@ private fun OneUiDialogHeader(
                     title()
                 }
             }
-            if (subtitle != null || notices.isNotEmpty()) {
+            if (subtitle != null || notices.size == 1) {
                 Row(verticalAlignment = Alignment.Bottom) {
                     if (subtitle != null) {
                         CompositionLocalProvider(
@@ -309,15 +310,24 @@ private fun OneUiDialogHeader(
                             Box(modifier = Modifier.weight(1f, fill = false)) { subtitle() }
                         }
                     }
-                    notices.forEach { notice ->
-                        OneUiNoticeBadge(
-                            notice = notice,
-                            selected = openNotice == notice,
-                            onClick = { openNotice = if (openNotice == notice) null else notice },
+                    if (notices.size == 1) {
+                        OneUiNoticeBadges(
+                            notices = notices,
+                            openNotice = openNotice,
+                            onNoticeClick = { openNotice = if (openNotice == it) null else it },
                             modifier = Modifier.padding(start = 6.dp, bottom = 1.dp),
                         )
                     }
                 }
+            }
+            // Several badges would squeeze the version line, so they get their own wrapping line.
+            if (notices.size > 1) {
+                OneUiNoticeBadges(
+                    notices = notices,
+                    openNotice = openNotice,
+                    onNoticeClick = { openNotice = if (openNotice == it) null else it },
+                    modifier = Modifier.padding(top = 4.dp),
+                )
             }
         }
     }
@@ -334,6 +344,24 @@ private fun OneUiDialogHeader(
                 top = 8.dp,
             ),
         )
+    }
+}
+
+@Composable
+private fun OneUiNoticeBadges(
+    notices: List<NoticeModel>,
+    openNotice: NoticeModel?,
+    onNoticeClick: (NoticeModel) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    FlowRow(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        notices.forEach { notice ->
+            OneUiNoticeBadge(notice = notice, selected = openNotice == notice, onClick = { onNoticeClick(notice) })
+        }
     }
 }
 

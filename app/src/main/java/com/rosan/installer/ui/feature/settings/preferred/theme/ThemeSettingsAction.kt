@@ -43,5 +43,6 @@ sealed interface ThemeSettingsAction {
     data class SetPredictiveBackAnimation(val animation: PredictiveBackAnimation) : ThemeSettingsAction
 
     data class SetPredictiveBackExitDirection(val direction: PredictiveBackExitDirection) : ThemeSettingsAction
+
     data class SetInstallerDialogStyle(val style: InstallerDialogStyle) : ThemeSettingsAction
 }
