@@ -5,7 +5,6 @@ package com.rosan.installer.framework.receiver
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.os.Build
 import com.rosan.installer.core.app.ActivityContracts
 import com.rosan.installer.core.app.SecretCodeActions.SECRET_CODE_ACTION
 import com.rosan.installer.core.app.SecretCodeActions.SECRET_CODE_ACTION_OLD
@@ -17,12 +16,8 @@ class SecretCodeReceiver : BroadcastReceiver() {
         Timber.Forest.d("onReceive: $intent, action: ${intent.action}")
 
         // --- Check if the received intent's action is the one we expect. ---
-        val isSecretCodeAction =
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                intent.action == SECRET_CODE_ACTION
-            } else {
-                intent.action == SECRET_CODE_ACTION_OLD
-            }
+        // Some dialers still send only the old action on new Android versions, so accept both.
+        val isSecretCodeAction = intent.action == SECRET_CODE_ACTION || intent.action == SECRET_CODE_ACTION_OLD
         if (isSecretCodeAction) {
             // The action is correct, proceed to launch the activity.
             // Create an intent to launch the SettingsActivity.

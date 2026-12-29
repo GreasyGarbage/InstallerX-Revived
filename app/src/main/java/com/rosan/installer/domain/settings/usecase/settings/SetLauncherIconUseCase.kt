@@ -10,7 +10,9 @@ class SetLauncherIconUseCase(
     private val appSettingsRepo: AppSettingsRepository,
     private val systemEnvProvider: SystemEnvProvider,
 ) {
+    /** Hides the icon only once the settings tile is in quick settings, since not every dialer passes on the secret code. */
     suspend operator fun invoke(show: Boolean) {
+        if (!show && !systemEnvProvider.requestSettingsTile()) return
         appSettingsRepo.putBoolean(BooleanSetting.ShowLauncherIcon, show)
         systemEnvProvider.setLauncherAliasEnabled(show)
     }

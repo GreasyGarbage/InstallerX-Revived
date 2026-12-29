@@ -3,10 +3,12 @@
 package com.rosan.installer.data.settings.provider
 
 import android.annotation.SuppressLint
+import android.app.StatusBarManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.drawable.Icon
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
@@ -17,14 +19,18 @@ import com.rosan.installer.BuildConfig
 import com.rosan.installer.R
 import com.rosan.installer.domain.settings.provider.SystemEnvProvider
 import com.rosan.installer.framework.auth.safeBiometricAuth
+import com.rosan.installer.framework.tile.SettingsTileService
 import com.rosan.installer.util.timber.FileLoggingTree
 import java.io.File
+import kotlin.coroutines.resume
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import timber.log.Timber
 
 class SystemEnvProviderImpl(private val context: Context) : SystemEnvProvider {
     override val packageName: String = context.packageName
@@ -68,6 +74,27 @@ class SystemEnvProviderImpl(private val context: Context) : SystemEnvProvider {
         val componentName = ComponentName(context, "com.rosan.installer.ui.activity.LauncherAlias")
         val newState = if (enabled) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DISABLED
         context.packageManager.setComponentEnabledSetting(componentName, newState, PackageManager.DONT_KILL_APP)
+    }
+
+    override suspend fun requestSettingsTile(): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return true
+        val statusBarManager = context.getSystemService(StatusBarManager::class.java) ?: return false
+        val result = suspendCancellableCoroutine { continuation ->
+            try {
+                statusBarManager.requestAddTileService(
+                    ComponentName(context, SettingsTileService::class.java),
+                    context.getString(R.string.app_name),
+                    Icon.createWithResource(context, R.drawable.ic_tile_icon),
+                    context.mainExecutor,
+                ) { if (continuation.isActive) continuation.resume(it) }
+            } catch (e: Exception) {
+                Timber.e(e, "Failed to request the settings tile")
+                if (continuation.isActive) continuation.resume(StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_NOT_ADDED)
+            }
+        }
+        Timber.d("Settings tile request result: $result")
+        return result == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED ||
+            result == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED
     }
 
     override suspend fun getLatestLogUri(): String? = withContext(Dispatchers.IO) {

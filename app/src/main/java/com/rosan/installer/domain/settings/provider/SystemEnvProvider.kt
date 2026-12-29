@@ -19,6 +19,13 @@ interface SystemEnvProvider {
 
     fun setLauncherAliasEnabled(enabled: Boolean)
 
+    /**
+     * Asks the system to add the settings tile to quick settings.
+     *
+     * @return true when the tile is there, or when this Android version cannot ask for it.
+     */
+    suspend fun requestSettingsTile(): Boolean
+
     suspend fun getLatestLogUri(): String?
 
     fun getWallpaperColorsFlow(): Flow<List<Int>?>

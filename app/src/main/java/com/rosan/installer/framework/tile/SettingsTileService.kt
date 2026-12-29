@@ -8,8 +8,21 @@ import android.content.Intent
 import android.os.Build
 import android.service.quicksettings.TileService
 import com.rosan.installer.core.app.ActivityContracts
+import com.rosan.installer.domain.settings.usecase.settings.SetLauncherIconUseCase
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import org.koin.android.ext.android.inject
 
 class SettingsTileService : TileService() {
+    private val setLauncherIcon: SetLauncherIconUseCase by inject()
+
+    /** The tile may be the only way back into settings, so removing it brings the launcher icon back. */
+    override fun onTileRemoved() {
+        super.onTileRemoved()
+        val showIcon = setLauncherIcon
+        CoroutineScope(Dispatchers.IO).launch { showIcon(show = true) }
+    }
 
     override fun onClick() {
         super.onClick()
